@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.squijello.hush" android:versionCode="2" android:versionName="0.1.1-alpha">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.squijello.hush" android:versionCode="3" android:versionName="0.1.2-alpha">
  <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -17,7 +17,7 @@
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled continuous flip detection to activate the Hush Do Not Disturb mode while face down"/>
   </service>
   <receiver android:name=".Boot" android:exported="false">
-   <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+   <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
   </receiver>
  </application>
 </manifest>

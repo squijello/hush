@@ -10,14 +10,21 @@ The foreground service prefers a wake-up accelerometer and otherwise uses the de
 
 ## Build and test
 
-Use Bash, JDK 21, zip, and the Android SDK with platform android-35 and build-tools 35.0.0. Export ANDROID_HOME and run `./build.sh`. It runs detector assertions, compiles resources and Java, creates DEX, aligns and signs the APK under out/, and verifies the signature. D8 uses its supported API 34 bytecode floor. The manifest requires API 35. To test just the detector, run these from the project root.
+Use Bash, JDK 21, zip, and the Android SDK with platform android-35 and build-tools 35.0.0. Export ANDROID_HOME and run `./build.sh`. It runs detector assertions, compiles resources and Java, creates DEX, aligns and signs the APK under out/, and verifies the signature. D8 uses its supported API 34 bytecode floor. The manifest requires API 35. To test the detector and restart policy, run these from the project root.
 
     mkdir -p out/tests
-    javac -d out/tests app/src/main/java/com/squijello/hush/Flip.java tests/Test.java
+    javac -d out/tests app/src/main/java/com/squijello/hush/Flip.java app/src/main/java/com/squijello/hush/Startup.java tests/Test.java
     java -ea -cp out/tests com.squijello.hush.Test
 
 The supplied APK uses a temporary alpha signing key. No private key is included. Local builds create a separate development key at ~/.hush-alpha.jks using the standard debug password. Keep it for your own subsequent test builds. Switching keys requires uninstalling the other build, which clears preferences. Pause Hush first. Use a dedicated protected release key before distributing updates.
 
-## 0.1.1 layout verification
+## Layout verification
 
 The viewport excludes system bars and cutouts. Vertical weights distribute extra height to the moon and gaps while retaining a 72 dp minimum illustration and 48 dp or larger choice targets. In portrait, check that the footer is visible without scrolling at default text size. Test setup, paused and enabled states. With enlarged text or a short window, confirm every control remains reachable by scrolling. These visual checks require a device.
+
+## Startup checks
+
+1. Enable detection and allow notifications. Install an update signed by the same key while Hush is in the background. Verify that the Ready notification returns before opening the launcher activity. Repeat with Start after reboot off.
+2. Reboot with Start after reboot enabled. Unlock once and check the shade before opening Hush. Test a flip and pickup. Repeat with the restart switch off and verify detection stays off.
+3. Pause from the notification. Updating or restarting should leave detection paused.
+4. If a check fails, inspect the app’s notification channel and background restrictions. Check for a foreground Monitor service with `adb shell dumpsys activity services com.squijello.hush` before opening Hush. Opening the activity can restart the service and hide a missed broadcast.

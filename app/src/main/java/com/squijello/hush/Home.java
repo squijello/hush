@@ -3,6 +3,7 @@ package com.squijello.hush;
 import android.app.*;
 import android.content.*;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
@@ -11,7 +12,40 @@ import android.view.*;
 import android.widget.*;
 
 public class Home extends Activity {
-    static final int INK=0xff060a0d, WHITE=0xffeef7f7, DIM=0xff9caeb5, CYAN=0xff65f4e3, CARD=0xff10191e;
+    static final String[] THEMES={"System","Day","Night"};
+    int ink,foreground,secondary,accent,cardColor,selected,unselected,button,buttonText;
+    boolean night;
+    int appearance;
+    void applyAppearance() {
+        appearance=p.getInt("appearance",0);
+        int mode=getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        night=appearance==2 || (appearance==0 && mode==Configuration.UI_MODE_NIGHT_YES);
+        setTheme(night?R.style.HushNight:R.style.HushDay);
+        ink=night?0xff020607:0xfff1f6f8;
+        foreground=night?0xffeef7f7:0xff0c2027;
+        secondary=night?0xffa1b4bb:0xff465d67;
+        accent=night?0xff42f3ff:0xff006875;
+        cardColor=night?0xff10191e:0xffffffff;
+        selected=night?0xff10383f:0xffb7f4f7;
+        unselected=night?0xff1b272d:0xffedf3f5;
+        button=night?accent:0xff0b232a;
+        buttonText=night?ink:0xffffffff;
+    }
+    void showAppearance(View anchor) {
+        PopupMenu popup=new PopupMenu(this,anchor,Gravity.END);
+        for(int i=0;i<THEMES.length;i++) popup.getMenu().add(1,i+1,i,THEMES[i]);
+        popup.getMenu().setGroupCheckable(1,true,true);
+        popup.getMenu().findItem(appearance+1).setChecked(true);
+        popup.setOnMenuItemClickListener(item->{
+            int choice=item.getItemId()-1;
+            if(choice!=appearance) {
+                p.edit().putInt("appearance",choice).apply();
+                recreate();
+            }
+            return true;
+        });
+        popup.show();
+    }
     SharedPreferences p;
     LinearLayout body;
     NotificationManager nm;
@@ -46,7 +80,7 @@ public class Home extends Activity {
         return v;
     }
     TextView code(String s){
-        TextView v=label(s,11,CYAN);
+        TextView v=label(s,11,accent);
         v.setTypeface(Typeface.MONOSPACE);v.setLetterSpacing(.13f);
         return v;
     }
@@ -57,10 +91,14 @@ public class Home extends Activity {
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44689eaa),shape(color,radius),null));
     }
     public void onCreate(Bundle saved){
-        super.onCreate(saved);
         p=getSharedPreferences("settings",0);
+        applyAppearance();
+        super.onCreate(saved);
+        int bars=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         nm=getSystemService(NotificationManager.class);
         ScrollView scroll=new ScrollView(this);
+        scroll.setBackgroundColor(ink);
         scroll.setFillViewport(true);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         scroll.setOnApplyWindowInsetsListener((view,insets)->{
@@ -82,20 +120,28 @@ public class Home extends Activity {
         frame.addView(body,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
         gap(.4f);
         LinearLayout header=box(true);
-        TextView title=label("Hush",32,WHITE);
+        TextView title=label("Hush",32,foreground);
         title.setTypeface(Typeface.create("sans-serif-medium",0));title.setLetterSpacing(-.04f);
         title.setGravity(Gravity.START);
         add(header,title,0,-2,0);
         badge=code("");
         add(header,badge,-2,-2,0);
+        add(header,new Space(this),dp(14),1,0);
+        TextView mode=label(THEMES[appearance]+"  ▾",14,foreground);
+        mode.setContentDescription("Appearance, "+THEMES[appearance]);
+        mode.setPadding(dp(13),0,dp(13),0);
+        mode.setMinHeight(dp(48));
+        surface(mode,cardColor,24);
+        mode.setOnClickListener(this::showAppearance);
+        add(header,mode,-2,-2,0);
         add(body,header,-1,-2,0);
-        orbit=new Orbit(this);
+        orbit=new Orbit(this,night);
         flexible(orbit,72,6f);
-        status=label("",25,WHITE);
+        status=label("",25,foreground);
         add(body,status,-1,-2,2);
-        hint=label("",15,DIM);hint.setLineSpacing(dp(3),1);
+        hint=label("",15,secondary);hint.setLineSpacing(dp(3),1);
         add(body,hint,-1,-2,4);
-        action=label("",16,INK);
+        action=label("",16,ink);
         action.setTypeface(Typeface.create("sans-serif-medium",0));
         action.setMinHeight(dp(54));
         action.setOnClickListener(v->toggle());
@@ -108,28 +154,36 @@ public class Home extends Activity {
         setting("Pocket guard","Require a covered proximity sensor.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   0.1.1   ·   ALPHA");
-        footer.setTextColor(DIM);
+        TextView footer=code("HUSH   /   0.1.2   ·   ALPHA");
+        footer.setTextColor(secondary);
         gap(.7f);
         add(body,footer,-1,-2,9);
         gap(.4f);
         setContentView(scroll);
+        getWindow().getInsetsController().setSystemBarsAppearance(night?0:bars,bars);
+        if(getSystemService(ActivityManager.class).isBackgroundRestricted()){
+            TextView warning=label("Background activity is restricted. Tap to review battery settings for automatic startup.",14,accent);
+            warning.setMinHeight(dp(48));
+            warning.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:"+getPackageName()))));
+            add(body,warning,-1,-2,8);
+        }
     }
     void section(String title){
         TextView v=code(title);v.setGravity(Gravity.START);gap(.9f);add(body,v,-1,-2,11);
     }
     LinearLayout card(boolean row){
-        LinearLayout l=box(row);l.setBackground(shape(CARD,20));
+        LinearLayout l=box(row);l.setBackground(shape(cardColor,20));
         int pad=dp(row?5:7);
         l.setPadding(dp(14),pad,dp(14),pad);gap(.25f);add(body,l,-1,-2,5);return l;
     }
     void choices(String title,String key,int initial,String[] strings,int[] values){
         LinearLayout l=card(false);
-        add(l,label(title,16,WHITE),-2,-2,0);
+        add(l,label(title,16,foreground),-2,-2,0);
         LinearLayout row=box(true);add(l,row,-1,-2,5);
         for(int i=0;i<values.length;i++){
             final int value=values[i];
-            TextView v=label(strings[i],15,DIM);v.setMinHeight(dp(48));
+            TextView v=label(strings[i],15,secondary);v.setMinHeight(dp(48));
             if(i>0) add(row,new Space(this),dp(6),1,0);
             add(row,v,0,-2,0);
             v.setContentDescription(title+", "+strings[i]);
@@ -145,18 +199,18 @@ public class Home extends Activity {
     void select(LinearLayout row,int[] values,int value){
         for(int i=0;i<values.length;i++){
             TextView v=(TextView)row.getChildAt(2*i);boolean on=values[i]==value;
-            v.setSelected(on);v.setTextColor(on?CYAN:0xffbdcdd2);
-            surface(v,on?0xff163d3e:0xff1b272d,13);
+            v.setSelected(on);v.setTextColor(on?accent:secondary);
+            surface(v,on?selected:unselected,13);
         }
     }
     void setting(String name,String help,String key){
         LinearLayout l=card(true),text=box(false);
         add(l,text,0,-2,0);text.setPadding(0,0,dp(12),0);
-        add(text,label(name,16,WHITE),-2,-2,0);
-        TextView sub=label(help,14,DIM);sub.setGravity(Gravity.START);add(text,sub,-1,-2,2);
-        surface(l,CARD,20);
+        add(text,label(name,16,foreground),-2,-2,0);
+        TextView sub=label(help,14,secondary);sub.setGravity(Gravity.START);add(text,sub,-1,-2,2);
+        surface(l,cardColor,20);
         if(key==null){
-            add(l,label("↗",23,CYAN),dp(42),-2,0);
+            add(l,label("↗",23,accent),dp(42),-2,0);
             l.setOnClickListener(v->settings("android.settings.ZEN_MODE_SETTINGS"));
         }else{
             Switch s=new Switch(this);s.setChecked(p.getBoolean(key,true));
@@ -190,7 +244,7 @@ public class Home extends Activity {
         int state=down?2:on?1:0;
         if(orbit.state!=state){orbit.state=state;orbit.invalidate();}
         badge.setText(on?(down?"●  FACE DOWN":"●  ON"):"○  OFF");
-        badge.setTextColor(on?CYAN:DIM);
+        badge.setTextColor(on?accent:secondary);
         status.setText(!allowed?"Set up Hush":down?"Face down":on?(m==null?"Starting…":"Ready to flip"):"Flip to silence");
         String help="Place your phone face down for "+p.getInt("delay",2000)/1000+" s.\nLift it to release Hush.";
         if(down) help="Lift your phone to release Hush.\nOther modes stay in place.";
@@ -199,7 +253,7 @@ public class Home extends Activity {
         hint.setText(p.getString("error",help));
         String button=on?"Pause Hush":allowed?"Enable Hush":"Open Do Not Disturb access";
         if(!button.contentEquals(action.getText())){
-            action.setText(button);action.setTextColor(on?CYAN:INK);surface(action,on?0xff153537:CYAN,27);
+            action.setText(button);action.setTextColor(on?accent:buttonText);surface(action,on?selected:this.button,27);
         }
     }
     protected void onResume(){

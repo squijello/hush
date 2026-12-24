@@ -1,4 +1,16 @@
-<resources><style name="Hush" parent="android:style/Theme.Material.NoActionBar">
-<item name="android:windowBackground">#060A0D</item><item name="android:colorAccent">#65F4E3</item>
-<item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">false</item>
-</style></resources>
+<resources>
+    <style name="Hush" parent="@style/HushDay"/>
+    <style name="HushDay" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F1F6F8</item>
+        <item name="android:colorAccent">#006C79</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="HushNight" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#020607</item>
+        <item name="android:colorAccent">#42F3FF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

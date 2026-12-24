@@ -6,11 +6,19 @@ Leave your phone face down for two seconds and you’ll feel a short pulse. Pick
 
 [Install](#install) · [First launch](#first-launch) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Build from source](DEVELOPMENT.md#build-and-test)
 
+<p align="center">
+  <img src="docs/screenshots/day.png" width="320" alt="Hush in Day mode, ready to flip">
+  &nbsp;
+  <img src="docs/screenshots/night.png" width="320" alt="Hush in Night mode, ready to flip">
+</p>
+
+*Day and Night shown with simulated sensor and permission states. These screenshots use the Android app’s actual views, rendered with Robolectric.*
+
 ## Install
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-Download the APK from [Releases](https://github.com/squijello/hush/releases) when available. The package name is `com.squijello.hush`. The current build is an alpha.
+Download the APK from [Releases](https://github.com/squijello/hush/releases). In Obtainium, enable prereleases to receive alpha builds. The package name is `com.squijello.hush`. The current build is an alpha.
 
 ## First launch
 
@@ -20,6 +28,8 @@ Download the APK from [Releases](https://github.com/squijello/hush/releases) whe
 4. Put the phone face down on a flat surface. Check that the Hush mode appears in Android, then lift the phone and check that it clears.
 
 ## Settings
+
+Tap the appearance button beside the status in the top right. **System** follows Android’s light and dark settings. Choose **Day** or **Night** to keep Hush in one theme. Your choice is saved on the device.
 
 | Setting | What it does |
 | --- | --- |
@@ -33,6 +43,8 @@ Download the APK from [Releases](https://github.com/squijello/hush/releases) whe
 Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. You can pause it from the app or notification.
 
 ## Troubleshooting
+
+**I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. Check that notifications are allowed. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
 
 **Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
 

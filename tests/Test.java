@@ -19,6 +19,13 @@ public class Test {
    for(int i=21200;i<=21400;i+=100) f.sample(i,0,0,9.81f,false,delay);
    assert !f.down;
   }
-  System.out.println("Flip tests passed");
+  for(boolean resume:new boolean[]{false,true}) {
+   assert Startup.decide(true,false,true,resume)==(resume?Startup.Decision.RESUME:Startup.Decision.RESET);
+   assert Startup.decide(false,true,true,resume)==Startup.Decision.RESUME;
+   assert Startup.decide(false,true,false,resume)==Startup.Decision.IGNORE;
+   assert Startup.decide(true,false,false,resume)==Startup.Decision.IGNORE;
+   assert Startup.decide(false,false,true,resume)==Startup.Decision.IGNORE;
+  }
+  System.out.println("Flip and startup tests passed");
  }
 }

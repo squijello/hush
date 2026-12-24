@@ -8,7 +8,7 @@ mkdir -p out
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/classes"
-java com.sun.tools.javac.Main -d "$tmp" "$src/java/com/squijello/hush/Flip.java" tests/Test.java
+java com.sun.tools.javac.Main -d "$tmp" "$src/java/com/squijello/hush/Flip.java" "$src/java/com/squijello/hush/Startup.java" tests/Test.java
 java -ea -cp "$tmp" com.squijello.hush.Test
 "$b/aapt2" compile --dir "$src/res" -o "$tmp/res.zip"
 "$b/aapt2" link -o "$tmp/app.apk" -I "$jar" --manifest "$src/AndroidManifest.xml" --java "$tmp" "$tmp/res.zip"
@@ -20,5 +20,5 @@ key=${HUSH_KEY:-"$HOME/.hush-alpha.jks"}
 if [ ! -e "$key" ]; then
  keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias hush -dname 'CN=Hush Local Alpha' -keyalg RSA -validity 3650
 fi
-"$b/apksigner" sign --ks "$key" --ks-pass pass:android --out out/Hush-0.1.1-alpha.apk "$tmp/aligned.apk"
-"$b/apksigner" verify --verbose out/Hush-0.1.1-alpha.apk
+"$b/apksigner" sign --ks "$key" --ks-pass pass:android --out out/Hush-0.1.2-alpha.apk "$tmp/aligned.apk"
+"$b/apksigner" verify --verbose out/Hush-0.1.2-alpha.apk
