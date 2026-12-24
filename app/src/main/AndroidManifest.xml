@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.squijello.hush" android:versionCode="3" android:versionName="0.1.2-alpha">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.squijello.hush" android:versionCode="4" android:versionName="0.1.3-alpha">
  <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -13,11 +13,15 @@
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
    <intent-filter><action android:name="android.app.action.AUTOMATIC_ZEN_RULE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
   </activity>
-  <service android:name=".Monitor" android:exported="false" android:foregroundServiceType="specialUse">
+  <service android:name=".Monitor" android:directBootAware="true" android:exported="false" android:foregroundServiceType="specialUse">
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled continuous flip detection to activate the Hush Do Not Disturb mode while face down"/>
   </service>
-  <receiver android:name=".Boot" android:exported="false">
-   <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+  <receiver android:name=".Boot" android:directBootAware="true" android:exported="false">
+   <intent-filter>
+    <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+    <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+   </intent-filter>
   </receiver>
  </application>
 </manifest>

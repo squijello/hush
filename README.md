@@ -36,15 +36,22 @@ Tap the appearance button beside the status in the top right. **System** follows
 | Activation delay | Choose how long the phone has to stay face down. The options are 1, 2, 3 and 5 seconds. |
 | Haptics | Choose a soft or firm pulse, or turn vibration off. Android may suppress vibration in some modes. |
 | Pocket guard | If a proximity sensor is available, require it to be covered before activating Hush. |
-| Start after reboot | Resume detection after the first unlock if Hush was enabled before restarting. |
+| Start after reboot | When enabled, Hush can show a waiting notification during boot and resume detection after the first unlock. |
 
 ## Privacy
 
-Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. You can pause it from the app or notification.
+Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. For Direct Boot, Hush keeps a restart flag and a short local startup report in device-protected storage. The report contains startup events and elapsed times, with no sensor readings. Your other preferences and mode ID stay in credential-protected storage. You can pause it from the app or notification.
 
 ## Troubleshooting
 
 **I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. Check that notifications are allowed. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
+
+Tap **Startup report** at the bottom of Hush. The times are seconds since restart. Look above the first “App opened” line.
+
+- “Detection ready · boot” means the service reached sensor registration before you opened Hush. Check notification settings if the card was missing.
+- “Waiting for first unlock” means Hush received the early boot signal and was waiting for Android to unlock storage.
+- “Request failed” or “Start failed” identifies the stage and exception type.
+- If “App opened” is first, Hush had recorded no earlier startup activity for this boot. Include the report and your Android build in any issue.
 
 **Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
 

@@ -20,18 +20,43 @@ public class Monitor extends Service implements SensorEventListener {
     boolean near,registered,active,confirmedNear;
     long farAt=-1;
 
+    boolean waiting;
+    final BroadcastReceiver unlock=new BroadcastReceiver(){
+        public void onReceive(Context c,Intent i){
+            if(Intent.ACTION_USER_UNLOCKED.equals(i.getAction()) && waiting && unlocked()){
+                BootLog.record(c,"First unlock");
+                begin("boot");
+            }
+        }
+    };
+    boolean unlocked(){return getSystemService(UserManager.class).isUserUnlocked();}
+    void stopWaiting(){
+        if(waiting){unregisterReceiver(unlock);waiting=false;}
+    }
+
     public IBinder onBind(Intent i){return null;}
     static void start(Context c){
         SharedPreferences p=c.getSharedPreferences("settings",0);
         p.edit().putBoolean("enabled",true).remove("error").apply();
-        try {c.startForegroundService(new Intent(c,Monitor.class));}
+        BootLog.sync(c,p);
+        request(c,"app");
+    }
+    static void request(Context c,String source){
+        try {
+            c.startForegroundService(new Intent(c,Monitor.class).setAction(source));
+            BootLog.record(c,"Requested service · "+source);
+        }
         catch(RuntimeException e){
-            p.edit().putBoolean("enabled",false).putString("error","Open Hush and try again. Android blocked startup.").apply();
+            BootLog.record(c,"Request failed · "+e.getClass().getSimpleName());
+            if("app".equals(source)){
+                SharedPreferences p=c.getSharedPreferences("settings",0);
+                p.edit().putBoolean("enabled",false).putString("error","Android blocked startup. Check battery settings.").apply();
+                BootLog.sync(c,p);
+            }
         }
     }
     public void onCreate(){
         super.onCreate();
-        p=getSharedPreferences("settings",0);
         notifications=getSystemService(NotificationManager.class);
         sensors=getSystemService(SensorManager.class);
         settle=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Hush:settle");
@@ -42,17 +67,48 @@ public class Monitor extends Service implements SensorEventListener {
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,Home.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent pause=PendingIntent.getService(this,1,new Intent(this,Monitor.class).setAction("pause"),PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,"flip").setSmallIcon(R.drawable.moon)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentTitle(active?"Hush · Face down":"Hush · Ready")
             .setContentText(active?"Lift to release Hush.":"Flip your phone to silence interruptions.")
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true)
             .addAction(new Notification.Action.Builder(null,"Pause",pause).build()).build();
     }
     public int onStartCommand(Intent intent,int flags,int startId){
+        String source=intent==null?"system":intent.getAction();
+        if(!unlocked()){
+            try{
+                Notification pending=new Notification.Builder(this,"flip")
+                    .setSmallIcon(R.drawable.moon).setContentTitle("Hush")
+                    .setContentText("Detection will resume after you unlock.")
+                    .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                    .setOnlyAlertOnce(true).setOngoing(true).build();
+                startForeground(1,pending);
+                if(!BootLog.armed(this)) return stop(null);
+                if(!waiting){
+                    registerReceiver(unlock,new IntentFilter(Intent.ACTION_USER_UNLOCKED),RECEIVER_NOT_EXPORTED);
+                    waiting=true;
+                    BootLog.record(this,"Waiting for first unlock");
+                }
+                // The user can unlock between the first check and registration.
+                if(!unlocked()) return START_STICKY;
+            }catch(RuntimeException e){
+                BootLog.record(this,"Early startup failed · "+e.getClass().getSimpleName());
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+        }
+        return begin(source);
+    }
+    int begin(String source){
+        stopWaiting();
+        p=getSharedPreferences("settings",0);
         try{
             startForeground(1,notice());
-            if((intent!=null && "pause".equals(intent.getAction())) || !p.getBoolean("enabled",false))
+            if("pause".equals(source) || !p.getBoolean("enabled",false)
+                    || ("boot".equals(source) && !p.getBoolean("boot",true)))
                 return stop(null);
             if(registered) return START_STICKY;
+            BootLog.record(this,"Foreground service · "+source);
             if(!notifications.isNotificationPolicyAccessGranted()) return stop("Allow Do Not Disturb access first.");
             id=p.getString("rule",null);
             AutomaticZenRule rule=id==null?null:notifications.getAutomaticZenRule(id);
@@ -76,11 +132,21 @@ public class Monitor extends Service implements SensorEventListener {
                 proximity=null;
             registered=true;
             running=this;
+            p.edit().remove("error").apply();
+            BootLog.sync(this,p);
+            BootLog.record(this,"Detection ready · "+source);
             return START_STICKY;
-        }catch(RuntimeException e){return stop("Unable to start. Check mode access and Sensors permission.");}
+        }catch(RuntimeException e){
+            BootLog.record(this,"Start failed · "+e.getClass().getSimpleName());
+            return stop("Unable to start. Check mode access and Sensors permission.");
+        }
     }
     int stop(String message){
-        p.edit().putBoolean("enabled",false).putString("error",message).apply();
+        BootLog.record(this,message==null?"Paused":message);
+        if(p!=null){
+            p.edit().putBoolean("enabled",false).putString("error",message).apply();
+            BootLog.sync(this,p);
+        }
         registered=false;
         stopSelf();
         return START_NOT_STICKY;
@@ -135,6 +201,8 @@ public class Monitor extends Service implements SensorEventListener {
     public void onAccuracyChanged(Sensor s,int a){}
     public void onDestroy(){
         registered=false;
+        stopWaiting();
+        BootLog.record(this,"Service stopped");
         running=null;
         sensors.unregisterListener(this);
         if(settle.isHeld()) settle.release();

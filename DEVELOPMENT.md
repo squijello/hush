@@ -28,3 +28,12 @@ The viewport excludes system bars and cutouts. Vertical weights distribute extra
 2. Reboot with Start after reboot enabled. Unlock once and check the shade before opening Hush. Test a flip and pickup. Repeat with the restart switch off and verify detection stays off.
 3. Pause from the notification. Updating or restarting should leave detection paused.
 4. If a check fails, inspect the app’s notification channel and background restrictions. Check for a foreground Monitor service with `adb shell dumpsys activity services com.squijello.hush` before opening Hush. Opening the activity can restart the service and hide a missed broadcast.
+
+
+## Direct Boot
+
+The early receiver and service are Direct Boot aware. The early service only posts a waiting notification and watches for unlock. It checks the unlocked state again after registering the receiver to cover the registration race. Normal boot completion remains a second path. The regular preferences, notification policy and sensor listeners are used after unlock.
+
+The optional Android framework tests in `tests/android/BootTest.java` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
+
+To check on a phone, update and open Hush once. Verify both detection and restart are enabled. Reboot with a screen lock, wait at the lock screen, then unlock and check the notification shade before opening Hush. Compare the report with a second run where you unlock immediately. No sensors should be registered while waiting for the first unlock.

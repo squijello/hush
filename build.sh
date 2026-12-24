@@ -20,5 +20,5 @@ key=${HUSH_KEY:-"$HOME/.hush-alpha.jks"}
 if [ ! -e "$key" ]; then
  keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias hush -dname 'CN=Hush Local Alpha' -keyalg RSA -validity 3650
 fi
-"$b/apksigner" sign --ks "$key" --ks-pass pass:android --out out/Hush-0.1.2-alpha.apk "$tmp/aligned.apk"
-"$b/apksigner" verify --verbose out/Hush-0.1.2-alpha.apk
+"$b/apksigner" sign --ks "$key" --ks-pass pass:android --out out/Hush-0.1.3-alpha.apk "$tmp/aligned.apk"
+"$b/apksigner" verify --verbose out/Hush-0.1.3-alpha.apk
