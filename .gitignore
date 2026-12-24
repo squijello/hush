@@ -6,3 +6,6 @@ out/
 local.properties
 .env
 .idea/
+*.p12
+*.pfx
+*signing-password*

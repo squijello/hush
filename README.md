@@ -20,6 +20,8 @@ Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It
 
 Download the APK from [Releases](https://github.com/squijello/hush/releases). In Obtainium, enable prereleases to receive alpha builds. The package name is `com.squijello.hush`. The current build is an alpha.
 
+**Moving from 0.1.1 or 0.1.2** requires a one-time reinstall because 0.1.3 uses a new release signing key. Pause Hush, note your preferences, uninstall the older build, then install the new APK and grant access again. Uninstalling clears app settings. See [the signing fingerprint](DEVELOPMENT.md#build-and-test).
+
 ## First launch
 
 1. Open Hush and grant it Do Not Disturb access. On GrapheneOS, leave the Sensors permission enabled.

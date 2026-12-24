@@ -16,9 +16,20 @@ java com.sun.tools.javac.Main -Xlint:-options -source 8 -target 8 -bootclasspath
 "$b/d8" --min-api 34 --lib "$jar" --output "$tmp" $(find "$tmp/classes" -name '*.class')
 (cd "$tmp"; zip -q app.apk classes.dex)
 "$b/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
-key=${HUSH_KEY:-"$HOME/.hush-alpha.jks"}
-if [ ! -e "$key" ]; then
- keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias hush -dname 'CN=Hush Local Alpha' -keyalg RSA -validity 3650
+apk=out/Hush-0.1.3-alpha.apk
+if [ -n "${HUSH_KEY:-}" ]; then
+    : "${HUSH_PASS_FILE:?Set HUSH_PASS_FILE for release builds}"
+    [ -s "$HUSH_KEY" ] && [ -s "$HUSH_PASS_FILE" ] || exit 1
+    "$b/apksigner" sign --ks "$HUSH_KEY" --ks-key-alias hush --ks-pass "file:$HUSH_PASS_FILE" --out "$tmp/signed.apk" "$tmp/aligned.apk"
+    "$b/apksigner" verify --print-certs "$tmp/signed.apk" > "$tmp/identity"
+    grep -Fxq 'Signer #1 certificate SHA-256 digest: 00c7222e36a3cc846ffb27c28286ddbd06887d1fca24638925ce403db09bc65c' "$tmp/identity" || { echo "Unexpected Hush release certificate" >&2; exit 1; }
+else
+    apk=out/Hush-local.apk
+    key="$HOME/.hush-alpha.jks"
+    if [ ! -e "$key" ]; then
+        keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias hush -dname 'CN=Hush Local Alpha' -keyalg RSA -validity 3650
+    fi
+    "$b/apksigner" sign --ks "$key" --ks-pass pass:android --out "$tmp/signed.apk" "$tmp/aligned.apk"
 fi
-"$b/apksigner" sign --ks "$key" --ks-pass pass:android --out out/Hush-0.1.3-alpha.apk "$tmp/aligned.apk"
-"$b/apksigner" verify --verbose out/Hush-0.1.3-alpha.apk
+"$b/apksigner" verify --verbose "$tmp/signed.apk"
+mv "$tmp/signed.apk" "$apk"

@@ -16,7 +16,9 @@ Use Bash, JDK 21, zip, and the Android SDK with platform android-35 and build-to
     javac -d out/tests app/src/main/java/com/squijello/hush/Flip.java app/src/main/java/com/squijello/hush/Startup.java tests/Test.java
     java -ea -cp out/tests com.squijello.hush.Test
 
-The supplied APK uses a temporary alpha signing key. No private key is included. Local builds create a separate development key at ~/.hush-alpha.jks using the standard debug password. Keep it for your own subsequent test builds. Switching keys requires uninstalling the other build, which clears preferences. Pause Hush first. Use a dedicated protected release key before distributing updates.
+Starting with 0.1.3, published builds use the Hush release signing certificate. The SHA-256 fingerprint is `00c7222e36a3cc846ffb27c28286ddbd06887d1fca24638925ce403db09bc65c`.
+
+The default build creates `out/Hush-local.apk` with a separate development key under your home directory. A release build requires both `HUSH_KEY` and `HUSH_PASS_FILE` pointing to files outside the checkout. It fails on a missing key or mismatched certificate. Never commit signing material.
 
 ## Layout verification
 
