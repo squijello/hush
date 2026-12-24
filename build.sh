@@ -16,7 +16,7 @@ java com.sun.tools.javac.Main -Xlint:-options -source 8 -target 8 -bootclasspath
 "$b/d8" --min-api 34 --lib "$jar" --output "$tmp" $(find "$tmp/classes" -name '*.class')
 (cd "$tmp"; zip -q app.apk classes.dex)
 "$b/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
-apk=out/Hush-0.1.3-alpha.apk
+apk=out/Hush-1.0.0.apk
 if [ -n "${HUSH_KEY:-}" ]; then
     : "${HUSH_PASS_FILE:?Set HUSH_PASS_FILE for release builds}"
     [ -s "$HUSH_KEY" ] && [ -s "$HUSH_PASS_FILE" ] || exit 1

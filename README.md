@@ -18,9 +18,13 @@ Leave your phone face down for two seconds and you’ll feel a short pulse. Pick
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-Download the APK from [Releases](https://github.com/squijello/hush/releases). In Obtainium, enable prereleases to receive alpha builds. The package name is `com.squijello.hush`. The current build is an alpha.
+[Download Hush 1.0.0](https://github.com/squijello/hush/releases/download/v1.0.0/Hush-1.0.0.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.0)
 
-**Moving from 0.1.1 or 0.1.2** requires a one-time reinstall because 0.1.3 uses a new release signing key. Pause Hush, note your preferences, uninstall the older build, then install the new APK and grant access again. Uninstalling clears app settings. See [the signing fingerprint](DEVELOPMENT.md#build-and-test).
+For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Leave prereleases off for stable builds. The package name is `com.squijello.hush`.
+
+**Upgrading from 0.1.3** works in place with the same signing certificate. Your preferences carry over. Hush removes the old startup history on first access.
+
+**Moving from 0.1.1 or 0.1.2** requires a one-time reinstall because the release signing key changed in 0.1.3. Pause Hush, note your preferences, uninstall the older build, then install the new APK and grant access again. Uninstalling clears app settings. See [the signing fingerprint](DEVELOPMENT.md#build-and-test).
 
 ## First launch
 
@@ -42,18 +46,11 @@ Tap the appearance button beside the status in the top right. **System** follows
 
 ## Privacy
 
-Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. For Direct Boot, Hush keeps a restart flag and a short local startup report in device-protected storage. The report contains startup events and elapsed times, with no sensor readings. Your other preferences and mode ID stay in credential-protected storage. You can pause it from the app or notification.
+Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. For Direct Boot, Hush keeps only a restart flag in device-protected storage. Your other preferences and mode ID stay in credential-protected storage. You can pause it from the app or notification.
 
 ## Troubleshooting
 
 **I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. Check that notifications are allowed. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
-
-Tap **Startup report** at the bottom of Hush. The times are seconds since restart. Look above the first “App opened” line.
-
-- “Detection ready · boot” means the service reached sensor registration before you opened Hush. Check notification settings if the card was missing.
-- “Waiting for first unlock” means Hush received the early boot signal and was waiting for Android to unlock storage.
-- “Request failed” or “Start failed” identifies the stage and exception type.
-- If “App opened” is first, Hush had recorded no earlier startup activity for this boot. Include the report and your Android build in any issue.
 
 **Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
 

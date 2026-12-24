@@ -27,9 +27,6 @@ public class BootTest {
     p.edit().putInt("appearance",i).commit();
     try(var c=Robolectric.buildActivity(Home.class).setup()){
       Home a=c.get();assertEquals(i==2,a.night);
-      a.showStartup();
-      assertTrue(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().isShowing());
-      org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().dismiss();
       View root=a.findViewById(android.R.id.content);
       root.measure(View.MeasureSpec.makeMeasureSpec(824,1073741824),View.MeasureSpec.makeMeasureSpec(1680,1073741824));
       root.layout(0,0,824,1680);
@@ -82,8 +79,8 @@ public class BootTest {
    assertTrue(app.getPackageManager().queryBroadcastReceivers(event,0).stream().anyMatch(r->r.activityInfo.directBootAware));
    for(boolean enabled:new boolean[]{false,true})for(boolean boot:new boolean[]{false,true}){
       p.edit().putBoolean("enabled",enabled).putBoolean("boot",boot).commit();
-      BootLog.sync(app,p);
-      assertEquals(enabled && boot,BootLog.armed(app));
+      BootState.sync(app,p);
+      assertEquals(enabled && boot,BootState.armed(app));
       shadowOf(users).setUserUnlocked(false);
       receiver.onReceive(app,event);
       Intent start=shadowOf(app).getNextStartedService();
@@ -102,13 +99,21 @@ public class BootTest {
             org.robolectric.shadows.ShadowSensor.newInstance(android.hardware.Sensor.TYPE_ACCELEROMETER));
       app.sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
       shadowOf(android.os.Looper.getMainLooper()).idle();
-      System.out.println(BootLog.report(app));
       assertFalse(m.waiting);
       assertSame(m,Monitor.running);
       assertTrue(m.registered);
       receiver.onReceive(app,new Intent(Intent.ACTION_BOOT_COMPLETED));
       assertNull(shadowOf(app).getNextStartedService());
       controller.destroy();
+   }
+ }
+ @Test public void migrateStartupFlag() {
+   Application app=RuntimeEnvironment.getApplication();
+   var state=app.createDeviceProtectedStorageContext().getSharedPreferences("startup",0);
+   for(boolean armed:new boolean[]{false,true}){
+     state.edit().clear().putBoolean("armed",armed).putInt("boot",5).putString("events","old").commit();
+     assertEquals(armed,BootState.armed(app));
+     assertEquals(java.util.Collections.singletonMap("armed",armed),state.getAll());
    }
  }
 }

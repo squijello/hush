@@ -38,4 +38,4 @@ The early receiver and service are Direct Boot aware. The early service only pos
 
 The optional Android framework tests in `tests/android/BootTest.java` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
 
-To check on a phone, update and open Hush once. Verify both detection and restart are enabled. Reboot with a screen lock, wait at the lock screen, then unlock and check the notification shade before opening Hush. Compare the report with a second run where you unlock immediately. No sensors should be registered while waiting for the first unlock.
+To check on a phone, update and open Hush once. Verify both detection and restart are enabled. Reboot with a screen lock, wait at the lock screen, then unlock and check the notification shade before opening Hush. Repeat with an immediate unlock and compare notification timing. No sensors should be registered while waiting for the first unlock.

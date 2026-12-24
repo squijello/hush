@@ -92,8 +92,7 @@ public class Home extends Activity {
     }
     public void onCreate(Bundle saved){
         p=getSharedPreferences("settings",0);
-        BootLog.record(this,"App opened · "+(Monitor.running==null?"no service":"already running"));
-        BootLog.sync(this,p);
+        BootState.sync(this,p);
         applyAppearance();
         super.onCreate(saved);
         int bars=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
@@ -156,13 +155,10 @@ public class Home extends Activity {
         setting("Pocket guard","Require a covered proximity sensor.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH  0.1.3 α    ·    STARTUP REPORT");
+        TextView footer=code("HUSH   /   1.0.0");
         footer.setTextColor(secondary);
-        footer.setMinHeight(dp(48));
-        footer.setContentDescription("Hush 0.1.3 alpha. View startup report");
-        footer.setOnClickListener(v->showStartup());
         gap(.7f);
-        add(body,footer,-1,-2,0);
+        add(body,footer,-1,-2,9);
         gap(.4f);
         setContentView(scroll);
         getWindow().getInsetsController().setSystemBarsAppearance(night?0:bars,bars);
@@ -173,19 +169,6 @@ public class Home extends Activity {
                 android.net.Uri.parse("package:"+getPackageName()))));
             add(body,warning,-1,-2,8);
         }
-    }
-    void showStartup(){
-        NotificationChannel channel=nm.getNotificationChannel("flip");
-        boolean visible=nm.areNotificationsEnabled() &&
-            (channel==null || channel.getImportance()!=NotificationManager.IMPORTANCE_NONE);
-        String summary="Start after reboot: "+(p.getBoolean("boot",true)?"on":"off")
-            +"\nBackground restricted: "+(getSystemService(ActivityManager.class).isBackgroundRestricted()?"yes":"no")
-            +"\nNotification allowed: "+(visible?"yes":"no")
-            +"\n\nSeconds since restart\n"+BootLog.report(this);
-        new AlertDialog.Builder(this).setTitle("Startup report").setMessage(summary)
-            .setPositiveButton("Close",null)
-            .setNeutralButton("App info",(d,w)->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                android.net.Uri.parse("package:"+getPackageName())))).show();
     }
     void section(String title){
         TextView v=code(title);v.setGravity(Gravity.START);gap(.9f);add(body,v,-1,-2,11);
@@ -235,7 +218,7 @@ public class Home extends Activity {
             s.setContentDescription(name);s.setMinHeight(dp(48));
             s.setOnCheckedChangeListener((button,on)->{
                 p.edit().putBoolean(key,on).apply();
-                if(key.equals("boot")) BootLog.sync(this,p);
+                if(key.equals("boot")) BootState.sync(this,p);
             });
             add(l,s,-2,-2,0);l.setOnClickListener(v->s.toggle());
         }
@@ -247,7 +230,7 @@ public class Home extends Activity {
     void toggle(){
         if(p.getBoolean("enabled",false)){
             p.edit().putBoolean("enabled",false).apply();
-            BootLog.sync(this,p);
+            BootState.sync(this,p);
             if(!stopService(new Intent(this,Monitor.class))) Monitor.clearPrevious(this,p);
         }else if(!nm.isNotificationPolicyAccessGranted()){
             settings(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
