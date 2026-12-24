@@ -1,2 +1,47 @@
-# hush
-Lightweight Android app that turns on Do Not Disturb when you place your phone face down. Designed for GrapheneOS.
+# Hush for Android
+
+One of the things I missed when I moved to GrapheneOS was being able to put my Pixel face down on the table and have it go quiet. I put Hush together so I could do that again without having to reach for the Do Not Disturb tile every time I sat down.
+
+Leave your phone face down for two seconds and you’ll feel a short pulse. Pick it up and Hush switches off its own mode. If you already had Do Not Disturb on, it stays on.
+
+[Install](#install) · [First launch](#first-launch) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Build from source](DEVELOPMENT.md#build-and-test)
+
+## Install
+
+Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
+
+Download the APK from [Releases](https://github.com/squijello/hush/releases) when available. The package name is `com.squijello.hush`. The current build is an alpha.
+
+## First launch
+
+1. Open Hush and grant it Do Not Disturb access. On GrapheneOS, leave the Sensors permission enabled.
+2. Return to Hush and tap **Enable Hush**. Allow notifications if you’d like a **Pause** shortcut in the notification shade.
+3. Open **Do Not Disturb** in Hush to review the calls, messages and alarms Android will allow through.
+4. Put the phone face down on a flat surface. Check that the Hush mode appears in Android, then lift the phone and check that it clears.
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| Activation delay | Choose how long the phone has to stay face down. The options are 1, 2, 3 and 5 seconds. |
+| Haptics | Choose a soft or firm pulse, or turn vibration off. Android may suppress vibration in some modes. |
+| Pocket guard | If a proximity sensor is available, require it to be covered before activating Hush. |
+| Start after reboot | Resume detection after the first unlock if Hush was enabled before restarting. |
+
+## Privacy
+
+Hush processes motion and proximity readings on your phone. It has no internet permission, account, analytics or Google Play services dependency. A foreground service runs while detection is enabled. You can pause it from the app or notification.
+
+## Troubleshooting
+
+**Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
+
+**The phone stays quiet when I pick it up.** Tilt it slightly. A level lift can be hard to detect without proximity readings. Check Android’s Modes screen for another active mode or schedule. If Hush was force-stopped while active, you may need to switch its mode off manually.
+
+**It works with the screen on but misses a flip while locked.** Some devices suspend sensor delivery during deep sleep. If you [open an issue](https://github.com/squijello/hush/issues), please include your device, Android version, how long the screen was off and whether Pocket guard was enabled.
+
+Hush is an independent project developed with AI assistance. It’s unaffiliated with Google and GrapheneOS.
+
+## Licence
+
+Hush and its original artwork are distributed under [`GPL-3.0-only`](LICENSE).

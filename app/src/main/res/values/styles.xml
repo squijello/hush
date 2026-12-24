@@ -1,0 +1,4 @@
+<resources><style name="Hush" parent="android:style/Theme.Material.NoActionBar">
+<item name="android:windowBackground">#060A0D</item><item name="android:colorAccent">#65F4E3</item>
+<item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">false</item>
+</style></resources>
