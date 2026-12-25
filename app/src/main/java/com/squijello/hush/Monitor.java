@@ -16,9 +16,13 @@ public class Monitor extends Service implements SensorEventListener {
     Sensor proximity;
     PowerManager.WakeLock settle;
     String id;
-    Flip flip=new Flip();
-    boolean near,registered,active,confirmedNear;
-    long farAt=-1;
+    final Flip flip=new Flip();
+    boolean registered,active;
+    private long nextWake;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private final Runnable levelPickup=()->{
+        if(registered && active && !flip.covered && p.getBoolean("guard",true)) releaseLevel();
+    };
 
     boolean waiting;
     final BroadcastReceiver unlock=new BroadcastReceiver(){
@@ -158,45 +162,74 @@ public class Monitor extends Service implements SensorEventListener {
             value?Condition.STATE_TRUE:Condition.STATE_FALSE));
         active=value;
     }
+    // A single bounded window covers near + settling. No renewal on every wobble.
+    private void wakeForPlacement(int delay) {
+        long now=SystemClock.elapsedRealtime();
+        if(now<nextWake) return;
+        settle.acquire(delay+1500L);
+        nextWake=now+delay+2500L;
+    }
+    private void releaseLevel() {
+        flip.release();
+        updateMode();
+    }
     public void onSensorChanged(SensorEvent e){
         if(!registered) return;
         long now=e.timestamp/1000000;
         int delay=p.getInt("delay",2000);
+        boolean guard=proximity!=null && p.getBoolean("guard",true);
         if(e.sensor==proximity){
-            near=e.values[0]<Math.min(5f,proximity.getMaximumRange());
-            if(near) farAt=-1;
-            else {
-                if(p.getBoolean("guard",true)) flip.uncovered();
-                if(confirmedNear) farAt=now;
-            }
-            if(near || active) settle.acquire(delay+1500L);
+            if(!Float.isFinite(e.values[0]) || e.values[0]<0) return;
+            boolean near=e.values[0]<Math.min(5f,proximity.getMaximumRange());
+            boolean wasCovered=flip.covered;
+            // A complete lift and replacement may arrive in one batch.
+            if(guard && active && near && !wasCovered && flip.edge>=0
+                    && now-flip.edge>=Flip.UNCOVER_MS) releaseLevel();
+            if(!flip.proximity(now,near)) return;
+            handler.removeCallbacks(levelPickup);
+            if(guard && active && !near && wasCovered) {
+                // A non-wake-up accelerometer may not deliver another sample.
+                settle.acquire(Flip.UNCOVER_MS+300L);
+                handler.postDelayed(levelPickup,Flip.UNCOVER_MS);
+            } else if(guard && near && !active) wakeForPlacement(delay);
             return;
         }
-        boolean guard=proximity!=null && p.getBoolean("guard",true);
-        if(active && near) confirmedNear=true;
+        if(guard && active && !flip.covered && flip.edge>=0 && now-flip.edge>=Flip.UNCOVER_MS) {
+            releaseLevel();
+            return;
+        }
         long prior=flip.since;
-        flip.sample(now,e.values[0],e.values[1],e.values[2],guard,near,delay);
-        if(guard && active && confirmedNear && farAt>=0 && now-farAt>=350) flip=new Flip();
-        if(prior<0 && flip.since>=0) settle.acquire(delay+800L);
+        flip.sample(now,e.values[0],e.values[1],e.values[2],guard,delay);
+        if(prior<0 && flip.since>=0) wakeForPlacement(delay);
+        updateMode();
+    }
+    private void updateMode(){
         if(active==flip.down) return;
         try{
             AutomaticZenRule rule=notifications.getAutomaticZenRule(id);
             if(rule==null || !rule.isEnabled()){stop("Check the Hush mode in Android settings.");return;}
             signal(flip.down);
-            confirmedNear=active && near;
-            farAt=-1;
+            handler.removeCallbacks(levelPickup);
+            nextWake=0;
             if(settle.isHeld()) settle.release();
             notifications.notify(1,notice());
-            int strength=p.getInt("touch",1);
-            if(strength!=0) getSystemService(VibratorManager.class).getDefaultVibrator()
+        }catch(RuntimeException ex){
+            stop("Check Do Not Disturb access and the Hush mode.");
+            return;
+        }
+        int strength=p.getInt("touch",1);
+        if(strength==0) return;
+        try{
+            getSystemService(VibratorManager.class).getDefaultVibrator()
                 .vibrate(VibrationEffect.createWaveform(Haptics.timings(active),Haptics.amplitudes(active,strength),-1));
-        }catch(RuntimeException ex){stop("Check Do Not Disturb access and the Hush mode.");}
+        }catch(RuntimeException ignored){ /* Optional feedback must never stop monitoring. */ }
     }
     public void onAccuracyChanged(Sensor s,int a){}
     public void onDestroy(){
         registered=false;
         stopWaiting();
         running=null;
+        handler.removeCallbacks(levelPickup);
         sensors.unregisterListener(this);
         if(settle.isHeld()) settle.release();
         try {if(active) signal(false);}

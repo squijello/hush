@@ -6,7 +6,15 @@
 
 ## Operation
 
-The foreground service prefers a wake-up accelerometer and otherwise uses the default accelerometer. It requests roughly 10 Hz. A near proximity event or candidate flip briefly holds the CPU awake. Deep sleep may still interrupt delivery. No continuous wake lock. The detector requires near-horizontal gravity and a stable delay. With Pocket guard enabled and proximity available, the sensor must be covered. Sustained covered movement or non-horizontal posture (300 ms) latches a pocket block until the sensor is uncovered. A change in acceleration greater than 0.8 m/s² between consecutive samples also interrupts the activation timer. A brief covered transition during placement is allowed. Sample gaps discard incomplete activation evidence but preserve the pocket latch. The detector cannot guarantee discrimination between a perfectly still horizontal pocket and a tabletop if it never observed insertion. Guard-disabled or absent-proximity behavior is unchanged. No additional sensor registrations or wake locks are used. Pickup uses sustained tilt or acceleration, or uncovering the proximity sensor with Pocket guard enabled. Without proximity a perfectly level lift may require tilting the phone. The reboot receiver starts after unlock when enabled. Existing schedules remain managed by Android.
+The foreground service requests about 10 Hz from a wake-up accelerometer when available and otherwise uses the default accelerometer. The proximity sensor reports changes independently. Both use monotonic event time. With Pocket guard on, samples older than the latest proximity transition cannot contribute to placement. A gap over 600 ms restarts the settling timer and preserves an established pocket block.
+
+- With proximity available, activation requires a covered sensor and a steady face-down interval. A shallow approach can take time. A steep covered posture lasting 200 ms or repeated acceleration changes above 0.8 m/s² spanning 600 ms with gaps of at most 400 ms block activation. Uncover for at least 350 ms to clear the block.
+- Without a proximity sensor or with Pocket guard disabled, the original gravity and tilt checks apply. A registered sensor that never reports coverage cannot authorize a guarded placement.
+- Pickup uses sustained tilt or acceleration for 200 ms, or 350 ms of uncovering with Pocket guard. A short timer handles a level lift even when accelerometer delivery pauses. A covered tilt blocks immediate reactivation. A level lift without proximity may require a tilt.
+- Placement wake locks expire after the configured delay plus 1.5 seconds. A further second of cooldown prevents repeated candidates from renewing a lock continuously. A level pickup requests at most 650 ms per far edge. Mode transitions release the lock. Deep sleep may still interrupt delivery. Actual battery cost and sensor timing need device measurements.
+- Haptics follow sensor-driven mode changes only. Activation uses two 38 ms pulses separated by 75 ms. Release uses one 22 ms pulse. Off suppresses both. Android can suppress vibration.
+
+These thresholds are heuristics. A horizontal pocket with no observed movement can resemble a tabletop. Test both slow placement and walking followed by sitting with the display locked.
 
 ## Build and test
 
@@ -36,6 +44,6 @@ The viewport excludes system bars and cutouts. Vertical weights distribute extra
 
 The early receiver and service are Direct Boot aware. The early service only posts a waiting notification and watches for unlock. It checks the unlocked state again after registering the receiver to cover the registration race. Normal boot completion remains a second path. The regular preferences, notification policy and sensor listeners are used after unlock.
 
-The optional Android framework tests in `tests/android/BootTest.java` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
+The optional Android framework tests in `tests/android/BootTest.java` and `tests/android/MonitorTest.java` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
 
 To check on a phone, update and open Hush once. Verify both detection and restart are enabled. Reboot with a screen lock, wait at the lock screen, then unlock and check the notification shade before opening Hush. Repeat with an immediate unlock and compare notification timing. No sensors should be registered while waiting for the first unlock.

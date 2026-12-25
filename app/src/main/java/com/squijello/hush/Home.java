@@ -191,8 +191,6 @@ public class Home extends Activity {
             v.setOnClickListener(view->{
                 p.edit().putInt(key,value).apply();
                 select(row,values,value);refresh();
-                if(key.equals("touch") && value!=0)
-                    getSystemService(VibratorManager.class).getDefaultVibrator().vibrate(VibrationEffect.createOneShot(38,value==1?95:210));
             });
         }
         select(row,values,p.getInt(key,initial));

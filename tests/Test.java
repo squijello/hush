@@ -2,10 +2,12 @@ package com.squijello.hush;
 import java.util.Arrays;
 public class Test {
  static void sample(Flip f,long t,float x,float y,float z,boolean near,int delay) {
-  f.sample(t,x,y,z,true,near,delay);
+  f.proximity(t,near);
+  f.sample(t,x,y,z,true,delay);
  }
  static void flat(Flip f,long start,long end,boolean guard,boolean near,int delay) {
-  for(long t=start;t<=end;t+=100) f.sample(t,0,0,-9.81f,guard,near,delay);
+  f.proximity(start,near);
+  for(long t=start;t<=end;t+=100) f.sample(t,0,0,-9.81f,guard,delay);
  }
  public static void main(String[] args) {
   for(int delay:new int[]{1000,2000,3000,5000}){
@@ -16,16 +18,37 @@ public class Test {
    // Sensor delivery may pause when locked; do not forget the pocket latch.
    flat(pocket,20000,27000,true,true,delay); assert !pocket.down;
    // Far then near between motion samples must reset the latch.
-   pocket.uncovered(); flat(pocket,27100,27100,true,false,delay);
-   flat(pocket,27200,27200+delay-100,true,true,delay); assert !pocket.down;
-   flat(pocket,27200+delay,27200+delay,true,true,delay); assert pocket.down;
+   pocket.proximity(27010,false);
+   flat(pocket,27060,29060+delay,true,true,delay); assert !pocket.down;
+   pocket.proximity(29100+delay,false);
+   pocket.proximity(29500+delay,true);
+   flat(pocket,29500+delay,29500+2*delay-100,true,true,delay); assert !pocket.down;
+   flat(pocket,29500+2*delay,29500+2*delay,true,true,delay); assert pocket.down;
    // Preserve pickup hysteresis and do not re-engage following a covered pickup.
-   sample(pocket,33000,0,0,9.81f,true,delay); assert pocket.down;
-   sample(pocket,33100,0,0,-9.81f,true,delay); assert pocket.down;
-   for(int t=33200;t<=33400;t+=100) sample(pocket,t,0,0,9.81f,true,delay);
+   sample(pocket,43000,0,0,9.81f,true,delay); assert pocket.down;
+   sample(pocket,43100,0,0,-9.81f,true,delay); assert pocket.down;
+   for(int t=43200;t<=43400;t+=100) sample(pocket,t,0,0,9.81f,true,delay);
    assert !pocket.down;
-   flat(pocket,33500,40000,true,true,delay); assert !pocket.down;
-   pocket.uncovered();
+   flat(pocket,43500,50000,true,true,delay); assert !pocket.down;
+   // Slow, shallow placement must not be misclassified as pocket insertion.
+   Flip slow=new Flip();
+   for(int t=0;t<900;t+=100) sample(slow,t,3,0,-9.35f,true,delay);
+   flat(slow,900,1000+delay,true,true,delay); assert slow.down;
+
+   Flip intermittent=new Flip();
+   for(int t=0;t<3000;t+=100) sample(intermittent,t,t%300==0?1.2f:0,0,-9.81f,true,delay);
+   flat(intermittent,3000,9000,true,true,delay); assert !intermittent.down;
+
+   Flip insertion=new Flip();
+   for(int t=0;t<=200;t+=100) sample(insertion,t,0,9.81f,0,true,delay);
+   flat(insertion,2000,9000,true,true,delay); assert !insertion.down;
+
+   Flip queued=new Flip();
+   queued.proximity(6000,true);
+   for(int t=0;t<6000;t+=100) queued.sample(t,0,0,-9.81f,true,delay);
+   assert !queued.down && queued.since<0;
+   assert !queued.proximity(5000,false);
+   flat(queued,6000,6000+delay,true,true,delay); assert queued.down;
    // Normal face-down placement: briefly cover at an angle, then settle.
    Flip table=new Flip();
    flat(table,0,6000,true,false,delay); assert !table.down;
@@ -47,7 +70,7 @@ public class Test {
    Flip noProximity=new Flip();
    flat(noProximity,0,delay-100,false,false,delay); assert !noProximity.down;
    flat(noProximity,delay,delay,false,false,delay); assert noProximity.down;
-   for(int t=delay+100;t<=delay+300;t+=100) noProximity.sample(t,0,0,9.81f,false,false,delay);
+   for(int t=delay+100;t<=delay+300;t+=100) noProximity.sample(t,0,0,9.81f,false,delay);
    assert !noProximity.down;
   }
   Flip toggle=new Flip();

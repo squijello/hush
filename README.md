@@ -50,9 +50,12 @@ Hush processes motion and proximity readings on your phone. It has no internet p
 
 ## Troubleshooting
 
+**Hush switches on in a pocket.** Pocket guard looks for upright insertion and repeated movement while the proximity sensor is covered. If monitoring starts with the phone already flat and still in a pocket, it can look exactly like a tabletop. Try a longer activation delay for brief movements.
+
+
 **I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. Check that notifications are allowed. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
 
-**Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If Pocket guard has detected a pocket, uncover the sensor before placing the phone face down again. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
+**Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If Pocket guard has detected a pocket, uncover the sensor for half a second before placing the phone face down again. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
 
 **The phone stays quiet when I pick it up.** Tilt it slightly. A level lift can be hard to detect without proximity readings. Check Android’s Modes screen for another active mode or schedule. If Hush was force-stopped while active, you may need to switch its mode off manually.
 
