@@ -152,10 +152,10 @@ public class Home extends Activity {
         choices("Activation delay","delay",2000,new String[]{"1 s","2 s","3 s","5 s"},new int[]{1000,2000,3000,5000});
         choices("Haptics","touch",1,new String[]{"Off","Soft","Firm"},new int[]{0,1,2});
         section("DETECTION");
-        setting("Pocket guard","Require a covered proximity sensor.","guard");
+        setting("Pocket guard","Helps prevent accidental activation.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.0");
+        TextView footer=code("HUSH   /   1.0.1");
         footer.setTextColor(secondary);
         gap(.7f);
         add(body,footer,-1,-2,9);

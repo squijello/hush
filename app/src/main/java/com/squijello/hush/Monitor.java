@@ -165,14 +165,17 @@ public class Monitor extends Service implements SensorEventListener {
         if(e.sensor==proximity){
             near=e.values[0]<Math.min(5f,proximity.getMaximumRange());
             if(near) farAt=-1;
-            else if(confirmedNear) farAt=now;
+            else {
+                if(p.getBoolean("guard",true)) flip.uncovered();
+                if(confirmedNear) farAt=now;
+            }
             if(near || active) settle.acquire(delay+1500L);
             return;
         }
         boolean guard=proximity!=null && p.getBoolean("guard",true);
         if(active && near) confirmedNear=true;
         long prior=flip.since;
-        flip.sample(now,e.values[0],e.values[1],e.values[2],!guard || near,delay);
+        flip.sample(now,e.values[0],e.values[1],e.values[2],guard,near,delay);
         if(guard && active && confirmedNear && farAt>=0 && now-farAt>=350) flip=new Flip();
         if(prior<0 && flip.since>=0) settle.acquire(delay+800L);
         if(active==flip.down) return;
@@ -186,7 +189,7 @@ public class Monitor extends Service implements SensorEventListener {
             notifications.notify(1,notice());
             int strength=p.getInt("touch",1);
             if(strength!=0) getSystemService(VibratorManager.class).getDefaultVibrator()
-                .vibrate(VibrationEffect.createOneShot(active?38:22,strength==1?95:210));
+                .vibrate(VibrationEffect.createWaveform(Haptics.timings(active),Haptics.amplitudes(active,strength),-1));
         }catch(RuntimeException ex){stop("Check Do Not Disturb access and the Hush mode.");}
     }
     public void onAccuracyChanged(Sensor s,int a){}

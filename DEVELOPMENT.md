@@ -6,14 +6,14 @@
 
 ## Operation
 
-The foreground service prefers a wake-up accelerometer and otherwise uses the default accelerometer. It requests roughly 10 Hz. A near proximity event or candidate flip briefly holds the CPU awake. Deep sleep may still interrupt delivery. No continuous wake lock. The detector requires near-horizontal gravity and a stable delay. Pickup uses sustained tilt or acceleration, or uncovering the proximity sensor with Pocket guard enabled. Without proximity a perfectly level lift may require tilting the phone. The reboot receiver starts after unlock when enabled. Existing schedules remain managed by Android.
+The foreground service prefers a wake-up accelerometer and otherwise uses the default accelerometer. It requests roughly 10 Hz. A near proximity event or candidate flip briefly holds the CPU awake. Deep sleep may still interrupt delivery. No continuous wake lock. The detector requires near-horizontal gravity and a stable delay. With Pocket guard enabled and proximity available, the sensor must be covered. Sustained covered movement or non-horizontal posture (300 ms) latches a pocket block until the sensor is uncovered. A change in acceleration greater than 0.8 m/s² between consecutive samples also interrupts the activation timer. A brief covered transition during placement is allowed. Sample gaps discard incomplete activation evidence but preserve the pocket latch. The detector cannot guarantee discrimination between a perfectly still horizontal pocket and a tabletop if it never observed insertion. Guard-disabled or absent-proximity behavior is unchanged. No additional sensor registrations or wake locks are used. Pickup uses sustained tilt or acceleration, or uncovering the proximity sensor with Pocket guard enabled. Without proximity a perfectly level lift may require tilting the phone. The reboot receiver starts after unlock when enabled. Existing schedules remain managed by Android.
 
 ## Build and test
 
 Use Bash, JDK 21, zip, and the Android SDK with platform android-35 and build-tools 35.0.0. Export ANDROID_HOME and run `./build.sh`. It runs detector assertions, compiles resources and Java, creates DEX, aligns and signs the APK under out/, and verifies the signature. D8 uses its supported API 34 bytecode floor. The manifest requires API 35. To test the detector and restart policy, run these from the project root.
 
     mkdir -p out/tests
-    javac -d out/tests app/src/main/java/com/squijello/hush/Flip.java app/src/main/java/com/squijello/hush/Startup.java tests/Test.java
+    javac -d out/tests app/src/main/java/com/squijello/hush/Flip.java app/src/main/java/com/squijello/hush/Startup.java app/src/main/java/com/squijello/hush/Haptics.java tests/Test.java
     java -ea -cp out/tests com.squijello.hush.Test
 
 Starting with 0.1.3, published builds use the Hush release signing certificate. The SHA-256 fingerprint is `00c7222e36a3cc846ffb27c28286ddbd06887d1fca24638925ce403db09bc65c`.
@@ -22,7 +22,7 @@ The default build creates `out/Hush-local.apk` with a separate development key u
 
 ## Layout verification
 
-The viewport excludes system bars and cutouts. Vertical weights distribute extra height to the moon and gaps while retaining a 72 dp minimum illustration and 48 dp or larger choice targets. In portrait, check that the footer is visible without scrolling at default text size. Test setup, paused and enabled states. With enlarged text or a short window, confirm every control remains reachable by scrolling. These visual checks require a device.
+The viewport excludes system bars and cutouts. Vertical weights distribute extra height to the moon and gaps while retaining a 72 dp minimum illustration and 48 dp or larger choice targets. The launcher requests portrait orientation; platform overrides may apply. In portrait, check that the footer is visible without scrolling at default text size. Test setup, paused and enabled states. With enlarged text or a short window, confirm every control remains reachable by scrolling. These visual checks require a device.
 
 ## Startup checks
 
