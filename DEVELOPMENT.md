@@ -30,7 +30,11 @@ The default build creates `out/Hush-local.apk` with a separate development key u
 
 ## Layout verification
 
-The viewport excludes system bars and cutouts. Vertical weights distribute extra height to the moon and gaps while retaining a 72 dp minimum illustration and 48 dp or larger choice targets. The launcher requests portrait orientation; platform overrides may apply. In portrait, check that the footer is visible without scrolling at default text size. Test setup, paused and enabled states. With enlarged text or a short window, confirm every control remains reachable by scrolling. These visual checks require a device.
+Home and Settings share a single portrait activity. Android may override the orientation request. Only Settings registers a system back callback. The two screens use the same system bar and cutout insets, a 520 dp width cap and a scrollable viewport. Spare height expands the orbital artwork and spacing.
+
+Run `NavigationTest` with the Android tests described below. Its `screenSizes` test renders both screens in Day and Night at 412 × 840, 360 × 640 and 320 × 480 dp of usable space. The reference captures are `day.png`, `night.png`, `settings-day.png` and `settings-night.png`. The smallest Settings view scrolls to expose the version footer. The tests also check preference persistence, warning visibility, the back button and the callback used by Android Back.
+
+On a phone, check gesture navigation, larger system text and the appearance menu. Confirm that returning from Android’s Do Not Disturb settings preserves the current screen and that the home screen reflects the latest detection state.
 
 ## Startup checks
 
@@ -44,6 +48,6 @@ The viewport excludes system bars and cutouts. Vertical weights distribute extra
 
 The early receiver and service are Direct Boot aware. The early service only posts a waiting notification and watches for unlock. It checks the unlocked state again after registering the receiver to cover the registration race. Normal boot completion remains a second path. The regular preferences, notification policy and sensor listeners are used after unlock.
 
-The optional Android framework tests in `tests/android/BootTest.java` and `tests/android/MonitorTest.java` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
+The optional Android framework tests in `tests/android/` use JUnit 4.13.2 and Robolectric 4.15.1 with SDK 35, native graphics, the packaged Android resources and the merged manifest. These tests are separate from `build.sh`. They simulate the Android lifecycle and do not measure real broadcast timing or device power management.
 
 To check on a phone, update and open Hush once. Verify both detection and restart are enabled. Reboot with a screen lock, wait at the lock screen, then unlock and check the notification shade before opening Hush. Repeat with an immediate unlock and compare notification timing. No sensors should be registered while waiting for the first unlock.

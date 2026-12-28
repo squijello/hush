@@ -7,9 +7,9 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 [Install](#install) · [First launch](#first-launch) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Build from source](DEVELOPMENT.md#build-and-test)
 
 <p align="center">
-  <img src="docs/screenshots/day.png" width="320" alt="Hush in Day mode, ready to flip">
+  <img src="docs/screenshots/day.png" width="320" alt="Hush in Day mode, ready to hush">
   &nbsp;
-  <img src="docs/screenshots/night.png" width="320" alt="Hush in Night mode, ready to flip">
+  <img src="docs/screenshots/night.png" width="320" alt="Hush in Night mode, ready to hush">
 </p>
 
 *Day and Night shown with simulated sensor and permission states. These screenshots use the Android app’s actual views, rendered with Robolectric.*
@@ -18,11 +18,11 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-[Download Hush 1.0.1](https://github.com/squijello/hush/releases/download/v1.0.1/Hush-1.0.1.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.1)
+[Download Hush 1.0.2](https://github.com/squijello/hush/releases/download/v1.0.2/Hush-1.0.2.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.2)
 
 For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Leave prereleases off for stable builds. The package name is `com.squijello.hush`.
 
-**Upgrading from 0.1.3 or 1.0.0** works in place with the same signing certificate. Your preferences carry over.
+**Upgrading from 0.1.3, 1.0.0 or 1.0.1** works in place with the same signing certificate. Your preferences carry over.
 
 **Moving from 0.1.1 or 0.1.2** requires a one-time reinstall because the release signing key changed in 0.1.3. Pause Hush, note your preferences, uninstall the older build, then install the new APK and grant access again. Uninstalling clears app settings. See [the signing fingerprint](DEVELOPMENT.md#build-and-test).
 
@@ -30,12 +30,20 @@ For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Lea
 
 1. Open Hush and grant it Do Not Disturb access. On GrapheneOS, leave the Sensors permission enabled.
 2. Return to Hush and tap **Enable Hush**. Allow notifications if you’d like a **Pause** shortcut in the notification shade.
-3. Open **Do Not Disturb** in Hush to review the calls, messages and alarms Android will allow through.
+3. Open **Settings → Do Not Disturb** in Hush to review the calls, messages and alarms Android will allow through.
 4. Put the phone face down on a flat surface. Check that the Hush mode appears in Android, then lift the phone and check that it clears.
 
 ## Settings
 
-Tap the appearance button beside the status in the top right. **System** follows Android’s light and dark settings. Choose **Day** or **Night** to keep Hush in one theme. Your choice is saved on the device.
+Tap the cog beside **Settings** at the bottom of the home screen. Changes are saved as you make them. Use the back arrow or Android’s back gesture to return. Permission prompts and operational warnings stay on the home screen.
+
+<p align="center">
+  <img src="docs/screenshots/settings-day.png" width="320" alt="Hush Settings in Day mode">
+  &nbsp;
+  <img src="docs/screenshots/settings-night.png" width="320" alt="Hush Settings in Night mode">
+</p>
+
+To change the theme, tap the appearance button beside the status in the top right. **System** follows Android’s light and dark settings. Choose **Day** or **Night** to keep Hush in one theme. Your choice is saved on the device.
 
 | Setting | What it does |
 | --- | --- |

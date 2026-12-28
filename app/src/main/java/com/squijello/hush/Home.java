@@ -10,6 +10,8 @@ import android.os.*;
 import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 public class Home extends Activity {
     static final String[] THEMES={"System","Day","Night"};
@@ -47,7 +49,9 @@ public class Home extends Activity {
         popup.show();
     }
     SharedPreferences p;
-    LinearLayout body;
+    LinearLayout body,preferences;
+    ScrollView scroll;
+    final OnBackInvokedCallback backToHome=()->showSettings(false);
     NotificationManager nm;
     TextView status,hint,action,badge;
     Orbit orbit;
@@ -69,10 +73,10 @@ public class Home extends Activity {
     }
     // The ScrollView measures natural heights first. Only spare space is
     // distributed, so labels and touch targets retain their intrinsic sizes.
-    void flexible(View v,int minDp,float weight){
-        body.addView(v,new LinearLayout.LayoutParams(-1,dp(minDp),weight));
+    void flexible(LinearLayout page,View v,int minDp,float weight){
+        page.addView(v,new LinearLayout.LayoutParams(-1,dp(minDp),weight));
     }
-    void gap(float weight){ flexible(new Space(this),0,weight); }
+    void gap(LinearLayout page,float weight){ flexible(page,new Space(this),0,weight); }
     TextView label(String s,int size,int color){
         TextView v=new TextView(this);
         v.setText(s);v.setTextSize(size);v.setTextColor(color);
@@ -98,7 +102,7 @@ public class Home extends Activity {
         int bars=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
             WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         nm=getSystemService(NotificationManager.class);
-        ScrollView scroll=new ScrollView(this);
+        scroll=new ScrollView(this);
         scroll.setBackgroundColor(ink);
         scroll.setFillViewport(true);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -108,7 +112,17 @@ public class Home extends Activity {
         });
         FrameLayout frame=new FrameLayout(this);
         scroll.addView(frame);
-        body=new LinearLayout(this){
+        body=page(frame);
+        preferences=page(frame);
+        preferences.setVisibility(View.GONE);
+        buildHome();
+        buildSettings();
+        setContentView(scroll);
+        getWindow().getInsetsController().setSystemBarsAppearance(night?0:bars,bars);
+        if(saved!=null && saved.getBoolean("settingsOpen")) showSettings(true);
+    }
+    private LinearLayout page(FrameLayout frame){
+        LinearLayout page=new LinearLayout(this){
             @Override protected void onMeasure(int width,int height){
                 int limit=dp(520);
                 if(MeasureSpec.getSize(width)>limit)
@@ -116,10 +130,27 @@ public class Home extends Activity {
                 super.onMeasure(width,height);
             }
         };
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(18),dp(8),dp(18),dp(8));
-        frame.addView(body,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
-        gap(.4f);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18),dp(8),dp(18),dp(8));
+        frame.addView(page,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
+        return page;
+    }
+    protected void onSaveInstanceState(Bundle out){
+        out.putBoolean("settingsOpen",preferences.getVisibility()==View.VISIBLE);
+        super.onSaveInstanceState(out);
+    }
+    void showSettings(boolean open){
+        if(open==(preferences.getVisibility()==View.VISIBLE)) return;
+        if(open) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,backToHome);
+        else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backToHome);
+        body.setVisibility(open?View.GONE:View.VISIBLE);
+        preferences.setVisibility(open?View.VISIBLE:View.GONE);
+        scroll.scrollTo(0,0);
+        if(!open) refresh();
+    }
+    private void buildHome(){
+        gap(body,.08f);
         LinearLayout header=box(true);
         TextView title=label("Hush",32,foreground);
         title.setTypeface(Typeface.create("sans-serif-medium",0));title.setLetterSpacing(-.04f);
@@ -137,7 +168,8 @@ public class Home extends Activity {
         add(header,mode,-2,-2,0);
         add(body,header,-1,-2,0);
         orbit=new Orbit(this,night);
-        flexible(orbit,72,6f);
+        gap(body,1.3f);
+        flexible(body,orbit,128,3.5f);
         status=label("",25,foreground);
         add(body,status,-1,-2,2);
         hint=label("",15,secondary);hint.setLineSpacing(dp(3),1);
@@ -146,22 +178,8 @@ public class Home extends Activity {
         action.setTypeface(Typeface.create("sans-serif-medium",0));
         action.setMinHeight(dp(54));
         action.setOnClickListener(v->toggle());
-        gap(.7f);
+        gap(body,.35f);
         add(body,action,-1,-2,9);
-        section("GESTURE");
-        choices("Activation delay","delay",2000,new String[]{"1 s","2 s","3 s","5 s"},new int[]{1000,2000,3000,5000});
-        choices("Haptics","touch",1,new String[]{"Off","Soft","Firm"},new int[]{0,1,2});
-        section("DETECTION");
-        setting("Pocket guard","Helps prevent accidental activation.","guard");
-        setting("Start after reboot","Resume after first unlock.","boot");
-        setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.1");
-        footer.setTextColor(secondary);
-        gap(.7f);
-        add(body,footer,-1,-2,9);
-        gap(.4f);
-        setContentView(scroll);
-        getWindow().getInsetsController().setSystemBarsAppearance(night?0:bars,bars);
         if(getSystemService(ActivityManager.class).isBackgroundRestricted()){
             TextView warning=label("Background activity is restricted. Tap to review battery settings for automatic startup.",14,accent);
             warning.setMinHeight(dp(48));
@@ -169,14 +187,59 @@ public class Home extends Activity {
                 android.net.Uri.parse("package:"+getPackageName()))));
             add(body,warning,-1,-2,8);
         }
+        gap(body,2.6f);
+        TextView settings=label("Settings",16,secondary);
+        Drawable cog=getDrawable(R.drawable.cog).mutate();
+        cog.setTint(secondary);
+        settings.setCompoundDrawablesRelativeWithIntrinsicBounds(cog,null,null,null);
+        settings.setCompoundDrawablePadding(dp(8));
+        settings.setMinHeight(dp(48));
+        settings.setPadding(dp(16),0,dp(16),0);
+        surface(settings,Color.TRANSPARENT,24);
+        settings.setOnClickListener(v->showSettings(true));
+        LinearLayout.LayoutParams link=new LinearLayout.LayoutParams(-2,-2);
+        link.gravity=Gravity.CENTER_HORIZONTAL;
+        link.topMargin=dp(12);
+        body.addView(settings,link);
+        gap(body,.2f);
+    }
+    private void buildSettings(){
+        preferences.setAccessibilityPaneTitle("Settings");
+        LinearLayout header=box(true);
+        ImageButton back=new ImageButton(this);
+        back.setImageResource(R.drawable.back);
+        back.setColorFilter(foreground);
+        back.setContentDescription("Back");
+        surface(back,cardColor,24);
+        back.setOnClickListener(v->showSettings(false));
+        add(header,back,dp(48),dp(48),0);
+        add(header,new Space(this),dp(14),1,0);
+        TextView title=label("Settings",32,foreground);
+        title.setTypeface(Typeface.create("sans-serif-medium",0));
+        title.setLetterSpacing(-.04f);
+        title.setGravity(Gravity.START);
+        add(header,title,0,-2,0);
+        add(preferences,header,-1,-2,4);
+        section("GESTURE");
+        choices("Activation delay","delay",2000,new String[]{"1 s","2 s","3 s","5 s"},new int[]{1000,2000,3000,5000});
+        choices("Haptics","touch",1,new String[]{"Off","Soft","Firm"},new int[]{0,1,2});
+        section("DETECTION");
+        setting("Pocket guard","Helps prevent accidental activation.","guard");
+        setting("Start after reboot","Resume after first unlock.","boot");
+        setting("Do Not Disturb","Manage modes and exceptions.",null);
+        TextView footer=code("HUSH   /   1.0.2");
+        footer.setTextColor(secondary);
+        gap(preferences,1.5f);
+        add(preferences,footer,-1,-2,9);
+        gap(preferences,.2f);
     }
     void section(String title){
-        TextView v=code(title);v.setGravity(Gravity.START);gap(.9f);add(body,v,-1,-2,11);
+        TextView v=code(title);v.setGravity(Gravity.START);gap(preferences,.45f);add(preferences,v,-1,-2,11);
     }
     LinearLayout card(boolean row){
         LinearLayout l=box(row);l.setBackground(shape(cardColor,20));
         int pad=dp(row?5:7);
-        l.setPadding(dp(14),pad,dp(14),pad);gap(.25f);add(body,l,-1,-2,5);return l;
+        l.setPadding(dp(14),pad,dp(14),pad);gap(preferences,.16f);add(preferences,l,-1,-2,5);return l;
     }
     void choices(String title,String key,int initial,String[] strings,int[] values){
         LinearLayout l=card(false);
@@ -249,14 +312,15 @@ public class Home extends Activity {
         if(orbit.state!=state){orbit.state=state;orbit.invalidate();}
         badge.setText(on?(down?"●  FACE DOWN":"●  ON"):"○  OFF");
         badge.setTextColor(on?accent:secondary);
-        status.setText(!allowed?"Set up Hush":down?"Face down":on?(m==null?"Starting…":"Ready to flip"):"Flip to silence");
+        status.setText(!allowed?"Set up Hush":down?"Face down":on?(m==null?"Starting…":"Ready to hush"):"Flip to silence");
         String help="Place your phone face down for "+p.getInt("delay",2000)/1000+" s.\nLift it to release Hush.";
         if(down) help="Lift your phone to release Hush.\nOther modes stay in place.";
         if(on && m!=null && m.proximity==null && p.getBoolean("guard",true)) help="Proximity unavailable. Using tilt and stillness only.";
         if(!allowed) help="Allow Do Not Disturb access so Hush can switch its own mode on and off.";
         hint.setText(p.getString("error",help));
-        String button=on?"Pause Hush":allowed?"Enable Hush":"Open Do Not Disturb access";
+        String button=on?"Ⅱ  Pause Hush":allowed?"Enable Hush":"Open Do Not Disturb access";
         if(!button.contentEquals(action.getText())){
+            action.setContentDescription(on?"Pause Hush":button);
             action.setText(button);action.setTextColor(on?accent:buttonText);surface(action,on?selected:this.button,27);
         }
     }
