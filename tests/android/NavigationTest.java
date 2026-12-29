@@ -117,7 +117,8 @@ public class NavigationTest {
             a.refresh();
             assertEquals("Test warning",a.hint.getText().toString());
             a.action.performClick();
-            assertEquals("Enable Hush",a.action.getText().toString());
+            assertEquals("▶  Enable Hush",a.action.getText().toString());
+            assertEquals("Enable Hush",a.action.getContentDescription());
         }
     }
 
@@ -156,7 +157,12 @@ public class NavigationTest {
             String name=theme==1?"day":"night";
             try(var c=Robolectric.buildActivity(Home.class).setup()){
                 Home a=c.get();
+                capture(a,412,840,"active-"+name);
+                prefs.edit().putBoolean("enabled",false).commit();
+                a.refresh();
                 capture(a,412,840,name);
+                prefs.edit().putBoolean("enabled",true).commit();
+                a.refresh();
                 capture(a,360,640,"compact-"+name);
                 capture(a,320,480,"small-"+name);
                 open(a);

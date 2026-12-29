@@ -7,9 +7,9 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 [Install](#install) · [First launch](#first-launch) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Build from source](DEVELOPMENT.md#build-and-test)
 
 <p align="center">
-  <img src="docs/screenshots/day.png" width="320" alt="Hush in Day mode, ready to hush">
+  <img src="docs/screenshots/day.png" width="320" alt="Hush in Day mode, showing Enable Hush">
   &nbsp;
-  <img src="docs/screenshots/night.png" width="320" alt="Hush in Night mode, ready to hush">
+  <img src="docs/screenshots/night.png" width="320" alt="Hush in Night mode, showing Enable Hush">
 </p>
 
 *Day and Night shown with simulated sensor and permission states. These screenshots use the Android app’s actual views, rendered with Robolectric.*
@@ -18,11 +18,11 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-[Download Hush 1.0.3](https://github.com/squijello/hush/releases/download/v1.0.3/Hush-1.0.3.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.3)
+[Download Hush 1.0.4](https://github.com/squijello/hush/releases/download/v1.0.4/Hush-1.0.4.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.4)
 
 For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Leave prereleases off for stable builds. The package name is `com.squijello.hush`.
 
-**Upgrading from 0.1.3, 1.0.0, 1.0.1 or 1.0.2** works in place with the same signing certificate. Your preferences carry over.
+**Upgrading from 0.1.3, 1.0.0, 1.0.1, 1.0.2 or 1.0.3** works in place with the same signing certificate. Your preferences carry over.
 
 **Moving from 0.1.1 or 0.1.2** requires a one-time reinstall because the release signing key changed in 0.1.3. Pause Hush, note your preferences, uninstall the older build, then install the new APK and grant access again. Uninstalling clears app settings. See [the signing fingerprint](DEVELOPMENT.md#build-and-test).
 

@@ -8,6 +8,8 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
 import android.provider.Settings;
+import android.text.SpannableString;
+import android.text.style.ImageSpan;
 import android.view.*;
 import android.widget.*;
 import android.window.OnBackInvokedCallback;
@@ -224,7 +226,7 @@ public class Home extends Activity {
         setting("Pocket guard","Helps prevent accidental activation.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.3");
+        TextView footer=code("HUSH   /   1.0.4");
         footer.setTextColor(secondary);
         gap(preferences,1.5f);
         add(preferences,footer,-1,-2,9);
@@ -315,10 +317,20 @@ public class Home extends Activity {
         if(on && m!=null && m.proximity==null && p.getBoolean("guard",true)) help="Proximity unavailable. Using tilt and stillness only.";
         if(!allowed) help="Allow Do Not Disturb access so Hush can switch its own mode on and off.";
         hint.setText(p.getString("error",help));
-        String button=on?"Ⅱ  Pause Hush":allowed?"Enable Hush":"Open Do Not Disturb access";
+        String button=on?"Ⅱ  Pause Hush":allowed?"▶  Enable Hush":"Open Do Not Disturb access";
         if(!button.contentEquals(action.getText())){
-            action.setContentDescription(on?"Pause Hush":button);
-            action.setText(button);action.setTextColor(on?accent:buttonText);surface(action,on?selected:this.button,27);
+            action.setContentDescription(on?"Pause Hush":allowed?"Enable Hush":button);
+            if(!on && allowed){
+                // Match the pause glyph’s cap height and baseline at the current font scale.
+                Drawable play=getDrawable(R.drawable.play).mutate();
+                play.setTint(buttonText);
+                float size=action.getTextSize();
+                play.setBounds(0,0,Math.round(size*10/16),Math.round(size*11.5f/16));
+                SpannableString label=new SpannableString(button);
+                label.setSpan(new ImageSpan(play,ImageSpan.ALIGN_BASELINE),0,1,SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE);
+                action.setText(label);
+            }else action.setText(button);
+            action.setTextColor(on?accent:buttonText);surface(action,on?selected:this.button,27);
         }
     }
     protected void onResume(){
