@@ -188,16 +188,13 @@ public class Home extends Activity {
             add(body,warning,-1,-2,8);
         }
         gap(body,2.6f);
-        TextView settings=label("Settings",16,secondary);
-        Drawable cog=getDrawable(R.drawable.cog).mutate();
-        cog.setTint(secondary);
-        settings.setCompoundDrawablesRelativeWithIntrinsicBounds(cog,null,null,null);
-        settings.setCompoundDrawablePadding(dp(8));
-        settings.setMinHeight(dp(48));
-        settings.setPadding(dp(16),0,dp(16),0);
+        ImageButton settings=new ImageButton(this);
+        settings.setImageResource(R.drawable.cog);
+        settings.setColorFilter(secondary);
+        settings.setContentDescription("Settings");
         surface(settings,Color.TRANSPARENT,24);
         settings.setOnClickListener(v->showSettings(true));
-        LinearLayout.LayoutParams link=new LinearLayout.LayoutParams(-2,-2);
+        LinearLayout.LayoutParams link=new LinearLayout.LayoutParams(dp(48),dp(48));
         link.gravity=Gravity.CENTER_HORIZONTAL;
         link.topMargin=dp(12);
         body.addView(settings,link);
@@ -227,7 +224,7 @@ public class Home extends Activity {
         setting("Pocket guard","Helps prevent accidental activation.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.2");
+        TextView footer=code("HUSH   /   1.0.3");
         footer.setTextColor(secondary);
         gap(preferences,1.5f);
         add(preferences,footer,-1,-2,9);

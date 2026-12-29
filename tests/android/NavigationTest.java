@@ -133,6 +133,11 @@ public class NavigationTest {
         if(home || h>=640) assertTrue(content<=height);
         if(home){
             View link=find(a.body,"Settings");
+            assertTrue(link instanceof ImageButton);
+            assertEquals("Settings",link.getContentDescription());
+            assertTrue(link.isClickable());
+            assertNotNull(((ImageButton)link).getDrawable());
+            assertTrue(link.getWidth()>=a.dp(48));
             assertEquals(width,link.getLeft()+link.getRight(),1);
             assertTrue(link.getBottom()<=height);
             assertTrue(link.getHeight()>=a.dp(48));
