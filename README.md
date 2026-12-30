@@ -18,7 +18,7 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-[Download Hush 1.0.5](https://github.com/squijello/hush/releases/download/v1.0.5/Hush-1.0.5.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.5)
+[Download Hush 1.0.6](https://github.com/squijello/hush/releases/download/v1.0.6/Hush-1.0.6.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.6)
 
 For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Leave prereleases off for stable builds. The package name is `com.squijello.hush`.
 
@@ -43,7 +43,7 @@ Tap the cog at the bottom centre of the home screen to open **Settings**. Change
   <img src="docs/screenshots/settings-night.png" width="320" alt="Hush Settings in Night mode">
 </p>
 
-To change the theme, tap the appearance button at the top right of **Settings**. **System** follows Android’s light and dark settings. Choose **Day** or **Night** to keep Hush in one theme. Your choice is saved on the device.
+To change the theme, open **Settings → Appearance** and select a theme. **System** follows Android’s light and dark settings. Choose **Day** or **Night** to keep Hush in one theme. Your choice is saved on the device.
 
 | Setting | What it does |
 | --- | --- |

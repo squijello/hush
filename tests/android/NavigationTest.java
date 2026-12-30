@@ -51,22 +51,20 @@ public class NavigationTest {
         try(var c=Robolectric.buildActivity(Home.class).setup()){
             Home a=c.get();
             ArrayList<View> matches=new ArrayList<>();
-            a.body.findViewsWithText(matches,"Appearance",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+            a.body.findViewsWithText(matches,"Theme, ",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
             assertTrue(matches.isEmpty());
             open(a);
             for(int choice:new int[]{2,1,0}){
-                assertTrue(find(a.preferences,"Appearance, "+Home.THEMES[a.appearance]).performClick());
-                PopupMenu menu=org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu();
-                assertTrue(menu.getMenu().getItem(a.appearance).isChecked());
-                assertTrue(menu.getMenu().performIdentifierAction(choice+1,0));
-                menu.dismiss();
+                assertTrue(find(a.preferences,"Theme, "+Home.THEMES[a.appearance]).isSelected());
+                assertTrue(find(a.preferences,"Theme, "+Home.THEMES[choice]).performClick());
                 shadowOf(android.os.Looper.getMainLooper()).idle();
                 a=c.get();
                 assertEquals(choice,prefs.getInt("appearance",-1));
                 assertEquals(choice,a.appearance);
                 if(choice!=0) assertEquals(choice==2,a.night);
                 assertEquals(View.VISIBLE,a.preferences.getVisibility());
-                assertTrue(find(a.preferences,"Appearance, "+Home.THEMES[choice]).isClickable());
+                for(int i=0;i<Home.THEMES.length;i++)
+                    assertEquals(i==choice,find(a.preferences,"Theme, "+Home.THEMES[i]).isSelected());
             }
             a.backToHome.onBackInvoked();
             assertEquals(View.VISIBLE,a.body.getVisibility());
@@ -175,8 +173,12 @@ public class NavigationTest {
         if(!home){
             TextView title=(TextView)find(a.preferences,"Settings");
             assertEquals(1,title.getLineCount());
-            View selector=find(a.preferences,"Appearance, "+Home.THEMES[a.appearance]);
-            assertEquals(((View)selector.getParent()).getWidth(),selector.getRight());
+            assertTrue(find(a.preferences,"APPEARANCE").getTop()<find(a.preferences,"GESTURE").getTop());
+            for(String theme:Home.THEMES){
+                TextView option=(TextView)find(a.preferences,"Theme, "+theme);
+                assertEquals(1,option.getLineCount());
+                assertTrue(option.getHeight()>=a.dp(48));
+            }
         }
         Bitmap bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bitmap));

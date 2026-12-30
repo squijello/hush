@@ -35,21 +35,6 @@ public class Home extends Activity {
         button=night?accent:0xff0b232a;
         buttonText=night?ink:0xffffffff;
     }
-    void showAppearance(View anchor) {
-        PopupMenu popup=new PopupMenu(this,anchor,Gravity.END);
-        for(int i=0;i<THEMES.length;i++) popup.getMenu().add(1,i+1,i,THEMES[i]);
-        popup.getMenu().setGroupCheckable(1,true,true);
-        popup.getMenu().findItem(appearance+1).setChecked(true);
-        popup.setOnMenuItemClickListener(item->{
-            int choice=item.getItemId()-1;
-            if(choice!=appearance) {
-                p.edit().putInt("appearance",choice).apply();
-                recreate();
-            }
-            return true;
-        });
-        popup.show();
-    }
     SharedPreferences p;
     LinearLayout body,preferences;
     ScrollView scroll;
@@ -211,15 +196,9 @@ public class Home extends Activity {
         title.setLetterSpacing(-.04f);
         title.setGravity(Gravity.START);
         add(header,title,0,-2,0);
-        add(header,new Space(this),dp(14),1,0);
-        TextView mode=label(THEMES[appearance]+"  ▾",14,foreground);
-        mode.setContentDescription("Appearance, "+THEMES[appearance]);
-        mode.setPadding(dp(13),0,dp(13),0);
-        mode.setMinHeight(dp(48));
-        surface(mode,cardColor,24);
-        mode.setOnClickListener(this::showAppearance);
-        add(header,mode,-2,-2,0);
         add(preferences,header,-1,-2,4);
+        section("APPEARANCE");
+        choices("Theme","appearance",0,THEMES,new int[]{0,1,2});
         section("GESTURE");
         choices("Activation delay","delay",2000,new String[]{"1 s","2 s","3 s","5 s"},new int[]{1000,2000,3000,5000});
         choices("Haptics","touch",1,new String[]{"Off","Soft","Firm"},new int[]{0,1,2});
@@ -227,7 +206,7 @@ public class Home extends Activity {
         setting("Pocket guard","Helps prevent accidental activation.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
         setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.5");
+        TextView footer=code("HUSH   /   1.0.6");
         footer.setTextColor(secondary);
         gap(preferences,1.5f);
         add(preferences,footer,-1,-2,9);
@@ -252,7 +231,12 @@ public class Home extends Activity {
             add(row,v,0,-2,0);
             v.setContentDescription(title+", "+strings[i]);
             v.setOnClickListener(view->{
+                if(view.isSelected()) return;
                 p.edit().putInt(key,value).apply();
+                if("appearance".equals(key)){
+                    recreate();
+                    return;
+                }
                 select(row,values,value);refresh();
             });
         }
