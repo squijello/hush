@@ -18,7 +18,7 @@ Leave your phone face down for two seconds and you’ll feel two short pulses. P
 
 Hush is a native Android app designed for the Pixel 8 Pro running GrapheneOS. It requires Android 15 or newer and an accelerometer. Sensor behaviour can vary between devices, especially while the screen is off.
 
-[Download Hush 1.0.6](https://github.com/squijello/hush/releases/download/v1.0.6/Hush-1.0.6.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.6)
+[Download Hush 1.0.7](https://github.com/squijello/hush/releases/download/v1.0.7/Hush-1.0.7.apk) · [Release notes and checksum](https://github.com/squijello/hush/releases/tag/v1.0.7)
 
 For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Leave prereleases off for stable builds. The package name is `com.squijello.hush`.
 
@@ -29,7 +29,7 @@ For automatic updates, add `https://github.com/squijello/hush` to Obtainium. Lea
 ## First launch
 
 1. Open Hush and grant it Do Not Disturb access. On GrapheneOS, leave the Sensors permission enabled.
-2. Return to Hush and tap **Enable Hush**. Allow notifications if you’d like a **Pause** shortcut in the notification shade.
+2. Return to Hush and tap **Enable Hush**. Hush won’t ask for notification permission. To show the **Pause** shortcut, open **Settings → Status notification** and allow notifications.
 3. Open **Settings → Do Not Disturb** in Hush to review the calls, messages and alarms Android will allow through.
 4. Put the phone face down on a flat surface. Check that the Hush mode appears in Android, then lift the phone and check that it clears.
 
@@ -51,6 +51,7 @@ To change the theme, open **Settings → Appearance** and select a theme. **Syst
 | Haptics | Choose soft or firm feedback, or turn vibration off. Two pulses indicate activation and one indicates release. Android may suppress vibration in some modes. |
 | Pocket guard | Helps prevent accidental activation. Uses proximity and motion history when proximity is available. |
 | Start after reboot | When enabled, Hush can show a waiting notification during boot and resume detection after the first unlock. |
+| Status notification | Opens Android’s notification controls for Hush. Hiding the notification removes the shade shortcut. Detection and pickup still use the same foreground service. |
 
 ## Privacy
 
@@ -61,7 +62,7 @@ Hush processes motion and proximity readings on your phone. It has no internet p
 **Hush switches on in a pocket.** Pocket guard looks for upright insertion and repeated movement while the proximity sensor is covered. If monitoring starts with the phone already flat and still in a pocket, it can look exactly like a tabletop. Try a longer activation delay for brief movements.
 
 
-**I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. Check that notifications are allowed. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
+**I only see the Hush notification after opening the app.** With detection enabled, Hush should resume after an app update. For a reboot, turn on **Start after reboot** and unlock the phone once. To see the notification, allow Hush notifications and enable the **Flip detection** channel. In Android’s app info for Hush, check **App battery usage** and allow background usage. A restricted app can miss the boot broadcast. If you force-stop Hush, open it again to resume. Pausing Hush intentionally leaves it paused across both updates and reboots.
 
 **Nothing happens when I flip the phone.** Check Sensors and Do Not Disturb access. Try a flat, opaque surface. If Pocket guard has detected a pocket, uncover the sensor for half a second before placing the phone face down again. If your case holds the proximity sensor too far from the table, try turning off Pocket guard. This can increase accidental activations.
 

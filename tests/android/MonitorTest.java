@@ -59,6 +59,34 @@ public class MonitorTest {
         return shadowOf(monitor.getSystemService(VibratorManager.class).getDefaultVibrator()).getPattern();
     }
 
+    @Test public void rebootWithNotificationsAllowed(){ rebootAndFlip(true); }
+    @Test public void rebootWithNotificationsDenied(){ rebootAndFlip(false); }
+
+    private void rebootAndFlip(boolean allowed){
+        controller.destroy();
+        Application app=RuntimeEnvironment.getApplication();
+        String permission=android.Manifest.permission.POST_NOTIFICATIONS;
+        if(allowed) shadowOf(app).grantPermissions(permission);
+        else shadowOf(app).denyPermissions(permission);
+        shadowOf(app.getSystemService(NotificationManager.class)).setNotificationsEnabled(allowed);
+        app.getSharedPreferences("settings",0).edit().putBoolean("enabled",true).putBoolean("boot",true).commit();
+        new Boot().onReceive(app,new Intent(Intent.ACTION_BOOT_COMPLETED));
+        Intent start=shadowOf(app).getNextStartedService();
+        assertEquals("boot",start.getAction());
+        controller=Robolectric.buildService(Monitor.class,start).create();
+        monitor=controller.get();
+        assertEquals(Service.START_STICKY,monitor.onStartCommand(start,0,1));
+        assertEquals(allowed,monitor.notifications.areNotificationsEnabled());
+        assertEquals("flip",shadowOf(monitor).getLastForegroundNotification().getChannelId());
+        assertTrue(monitor.registered);
+        near(0); flat(0,2000);
+        assertTrue(monitor.active);
+        far(2100);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(350));
+        assertFalse(monitor.active);
+        assertTrue(monitor.registered);
+    }
+
     @Test public void queuedMotionBeforeCoverageCannotActivateOrBlock() {
         near(6000);
         flat(0,2500);

@@ -212,11 +212,13 @@ public class Monitor extends Service implements SensorEventListener {
             handler.removeCallbacks(levelPickup);
             nextWake=0;
             if(settle.isHeld()) settle.release();
-            notifications.notify(1,notice());
         }catch(RuntimeException ex){
             stop("Check Do Not Disturb access and the Hush mode.");
             return;
         }
+        try{
+            notifications.notify(1,notice());
+        }catch(SecurityException ignored){ /* Notification visibility is optional. */ }
         int strength=p.getInt("touch",1);
         if(strength==0) return;
         try{

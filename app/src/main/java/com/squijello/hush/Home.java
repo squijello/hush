@@ -196,7 +196,7 @@ public class Home extends Activity {
         title.setLetterSpacing(-.04f);
         title.setGravity(Gravity.START);
         add(header,title,0,-2,0);
-        add(preferences,header,-1,-2,4);
+        add(preferences,header,-1,-2,0);
         section("APPEARANCE");
         choices("Theme","appearance",0,THEMES,new int[]{0,1,2});
         section("GESTURE");
@@ -205,15 +205,19 @@ public class Home extends Activity {
         section("DETECTION");
         setting("Pocket guard","Helps prevent accidental activation.","guard");
         setting("Start after reboot","Resume after first unlock.","boot");
-        setting("Do Not Disturb","Manage modes and exceptions.",null);
-        TextView footer=code("HUSH   /   1.0.6");
+        setting("Status notification","Show or hide in Android settings.",null)
+            .setOnClickListener(v->settings(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
+        setting("Do Not Disturb","Manage modes and exceptions.",null)
+            .setOnClickListener(v->settings(new Intent("android.settings.ZEN_MODE_SETTINGS")));
+        TextView footer=code("HUSH   /   1.0.7");
         footer.setTextColor(secondary);
         gap(preferences,1.5f);
-        add(preferences,footer,-1,-2,9);
+        add(preferences,footer,-1,-2,4);
         gap(preferences,.2f);
     }
     void section(String title){
-        TextView v=code(title);v.setGravity(Gravity.START);gap(preferences,.45f);add(preferences,v,-1,-2,11);
+        TextView v=code(title);v.setGravity(Gravity.START);gap(preferences,.55f);add(preferences,v,-1,-2,6);
     }
     LinearLayout card(boolean row){
         LinearLayout l=box(row);l.setBackground(shape(cardColor,20));
@@ -249,7 +253,7 @@ public class Home extends Activity {
             surface(v,on?selected:unselected,13);
         }
     }
-    void setting(String name,String help,String key){
+    LinearLayout setting(String name,String help,String key){
         LinearLayout l=card(true),text=box(false);
         add(l,text,0,-2,0);text.setPadding(0,0,dp(12),0);
         add(text,label(name,16,foreground),-2,-2,0);
@@ -257,7 +261,6 @@ public class Home extends Activity {
         surface(l,cardColor,20);
         if(key==null){
             add(l,label("↗",23,accent),dp(42),-2,0);
-            l.setOnClickListener(v->settings("android.settings.ZEN_MODE_SETTINGS"));
         }else{
             Switch s=new Switch(this);s.setChecked(p.getBoolean(key,true));
             s.setContentDescription(name);s.setMinHeight(dp(48));
@@ -267,9 +270,10 @@ public class Home extends Activity {
             });
             add(l,s,-2,-2,0);l.setOnClickListener(v->s.toggle());
         }
+        return l;
     }
-    void settings(String page){
-        try{startActivity(new Intent(page));}
+    void settings(Intent page){
+        try{startActivity(page);}
         catch(ActivityNotFoundException e){startActivity(new Intent(Settings.ACTION_SETTINGS));}
     }
     void toggle(){
@@ -278,12 +282,8 @@ public class Home extends Activity {
             BootState.sync(this,p);
             if(!stopService(new Intent(this,Monitor.class))) Monitor.clearPrevious(this,p);
         }else if(!nm.isNotificationPolicyAccessGranted()){
-            settings(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            settings(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
         }else{
-            if(!p.getBoolean("asked",false) && !nm.areNotificationsEnabled()){
-                p.edit().putBoolean("asked",true).apply();
-                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);
-            }
             Monitor.start(this);
         }
         refresh();

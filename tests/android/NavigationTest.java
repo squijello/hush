@@ -113,6 +113,24 @@ public class NavigationTest {
         }
     }
 
+    @Test public void notificationSettingsAreOptional(){
+        prefs.edit().putBoolean("enabled",false).commit();
+        shadowOf(app.getSystemService(NotificationManager.class)).setNotificationsEnabled(false);
+        try(var c=Robolectric.buildActivity(Home.class).setup()){
+            Home a=c.get();
+            a.action.performClick();
+            assertNull(shadowOf(a).getLastRequestedPermission());
+            assertTrue(prefs.getBoolean("enabled",false));
+            assertEquals(Monitor.class.getName(),shadowOf(app).getNextStartedService().getComponent().getClassName());
+            open(a);
+            ((View)find(a.preferences,"Status notification").getParent().getParent()).performClick();
+            Intent intent=shadowOf(a).getNextStartedActivity();
+            assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,intent.getAction());
+            assertEquals(a.getPackageName(),intent.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE));
+            assertTrue(prefs.getBoolean("enabled",false));
+        }
+    }
+
     @Test public void setupAndWarningsStayOnHome(){
         shadowOf(app.getSystemService(NotificationManager.class)).setNotificationPolicyAccessGranted(false);
         prefs.edit().putBoolean("enabled",false).commit();

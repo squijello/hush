@@ -39,7 +39,7 @@ On a phone, check gesture navigation, larger system text and the appearance menu
 ## Startup checks
 
 1. Enable detection and allow notifications. Install an update signed by the same key while Hush is in the background. Verify that the Ready notification returns before opening the launcher activity. Repeat with Start after reboot off.
-2. Reboot with Start after reboot enabled. Unlock once and check the shade before opening Hush. Test a flip and pickup. Repeat with the restart switch off and verify detection stays off.
+2. On GrapheneOS, enable detection and Start after reboot. Confirm that enabling Hush does not request notification permission. Run the following checks twice using **Settings → Status notification**, once with notifications allowed and the Flip detection channel on, then with app notifications blocked. Confirm the shade follows the setting. Place the phone face down for the configured delay and check that the Hush mode activates. Pick it up and check that Hush releases its mode. Reboot, unlock once and repeat the flip and pickup before opening Hush. Use the mode or haptics to check detection even when the notification is hidden. Repeat with the restart switch off and verify detection stays off.
 3. Pause from the notification. Updating or restarting should leave detection paused.
 4. If a check fails, inspect the app’s notification channel and background restrictions. Check for a foreground Monitor service with `adb shell dumpsys activity services com.squijello.hush` before opening Hush. Opening the activity can restart the service and hide a missed broadcast.
 
